@@ -12,6 +12,12 @@
 
 `_template/` 是新项目脚手架，不是业务项目。`dist/` 由构建生成，不提交。
 
+## 前端预览
+
+![设计门户首页](./homePage.png)
+
+![项目工作台的 Screens 视图](./portal.png)
+
 ## 目录
 
 ```text
