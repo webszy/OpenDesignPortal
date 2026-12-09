@@ -1,0 +1,10 @@
+{
+  "name": "OpenDesignPortal",
+  "short_name": "OpenDesignPortal",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "icons": [
+    { "src": "app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

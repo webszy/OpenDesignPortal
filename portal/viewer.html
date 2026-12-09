@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="{{APP_DESCRIPTION}}">
+  <meta name="opendesignportal-default" content="{{APP_DEFAULT}}">
+  <meta name="opendesignportal-project-name" content="{{APP_PROJECT_NAME}}">
+  <title>{{APP_TITLE}}</title>
+  <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="../assets/app-icon-512.png">
+  <link rel="manifest" href="../assets/portal.webmanifest">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../html-canvas/styles.css">
+</head>
+<body>
+  <div id="screens-loading" class="screens-loading" role="status" aria-live="polite" hidden>
+    <div class="screens-loading-body">
+      <div class="screens-loading-spinner" aria-hidden="true"></div>
+      <p class="screens-loading-title">Loading Screens</p>
+      <p class="screens-loading-subtitle">Preparing design canvas...</p>
+      <div class="screens-loading-track" aria-hidden="true"><div id="screens-loading-bar" class="screens-loading-bar"></div></div>
+      <p id="screens-loading-count" class="screens-loading-count" hidden></p>
+    </div>
+  </div>
+  <div id="screens-retry" class="screens-retry" hidden>
+    <p>Screens took too long to load.</p>
+    <button type="button" class="btn" id="screens-retry-button">Retry</button>
+  </div>
+  <div class="viewer">
+    <header class="viewer-header">
+      <div class="viewer-topline">
+        <a class="brand" href="../">OpenDesignPortal</a>
+        <span class="crumb" aria-hidden="true">/</span>
+        <h1 class="project-name">{{APP_TITLE}}</h1>
+        <div class="viewer-tabs" role="tablist" aria-label="设计资产">
+          <button type="button" class="tab" role="tab" id="tab-prd" data-category="prd" aria-selected="false">PRD</button>
+          <button type="button" class="tab" role="tab" id="tab-screens" data-category="screens" aria-selected="true">Screens</button>
+          <button type="button" class="tab" role="tab" id="tab-prototypes" data-category="prototypes" aria-selected="false">Prototypes</button>
+          <button type="button" class="tab" role="tab" id="tab-components" data-category="components" aria-selected="false">Components</button>
+          <button type="button" class="tab" role="tab" id="tab-app-store" data-category="app-store" aria-selected="false">App Store</button>
+          <button type="button" class="tab" role="tab" id="tab-google-play" data-category="google-play" aria-selected="false">Google Play</button>
+          <button type="button" class="tab" role="tab" id="tab-ads" data-category="ads" aria-selected="false">Ads</button>
+        </div>
+        <form class="logout-form" method="post" action="/__portal/logout">
+          <button type="submit" class="btn">退出</button>
+        </form>
+      </div>
+    </header>
+    <main class="viewer-main">
+      <div class="canvas-bar">
+        <h2 id="page-name" class="page-name"></h2>
+        <select id="screen-picker" aria-label="页面" hidden></select>
+        <button type="button" class="btn" id="screen-copy-url" title="复制当前页面的 24 小时分享链接" hidden>Copy URL</button>
+        <div class="screen-tools" id="canvas-tools" hidden>
+          <button type="button" class="btn" id="fit">Fit All</button>
+          <button type="button" class="btn" id="reset">重置视图</button>
+          <span id="zoom-readout" class="zoom-readout">100%</span>
+        </div>
+        <button type="button" class="btn" id="open-toolbar" disabled>在新窗口打开</button>
+        <span id="share-status" role="status" hidden></span>
+        <div id="prd-version" class="prd-version" hidden>
+          <button type="button" class="btn prd-version-button" id="prd-version-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="prd-version-menu" aria-label="PRD 版本">
+            <span id="prd-version-current" class="prd-version-current"></span>
+            <span id="prd-version-date" class="prd-version-date" hidden></span>
+            <span id="prd-version-badge" class="prd-version-badge" hidden>Latest</span>
+          </button>
+          <div id="prd-version-menu" class="prd-version-menu" role="listbox" aria-label="PRD 版本" hidden></div>
+        </div>
+      </div>
+      <div id="stage" class="stage" role="tabpanel"></div>
+    </main>
+  </div>
+  <dialog id="prompt-dialog" class="prompt-dialog" aria-labelledby="prompt-title">
+    <div class="prompt-head">
+      <h2 id="prompt-title">Implementation Prompt</h2>
+      <button type="button" class="btn" id="prompt-close">关闭</button>
+    </div>
+    <p id="prompt-screen" class="prompt-screen"></p>
+    <p id="prompt-status" class="prompt-screen" role="status" hidden></p>
+    <textarea id="prompt-text" class="prompt-text" spellcheck="false" aria-label="Implementation Prompt"></textarea>
+    <div class="prompt-actions">
+      <button type="button" class="btn" id="prompt-copy-url">Copy URL</button>
+      <button type="button" class="btn" id="prompt-copy">Copy Prompt</button>
+    </div>
+  </dialog>
+  <script id="opendesignportal-catalog" type="application/json">{"screens":[],"components":[],"prototypes":[],"app-store":[],"google-play":[],"ads":[],"prd":[]}</script>
+  <script type="module" src="../viewer.js"></script>
+</body>
+</html>

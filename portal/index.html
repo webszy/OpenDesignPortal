@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>OpenDesignPortal</title>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="assets/app-icon-512.png">
+  <link rel="manifest" href="assets/portal.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="portal">
+    <header class="portal-bar">
+      <a class="brand" href="./"><img class="portal-logo" src="assets/design-portal-logo.webp" width="731" height="149" alt="OpenDesignPortal"></a>
+      <p class="portal-note">公司设计预览</p>
+      <label class="portal-search">
+        <span class="sr-only">搜索</span>
+        <input id="query" type="search" placeholder="搜索名称、slug 或简介" autocomplete="off">
+      </label>
+      <p id="count" class="portal-count" aria-live="polite"></p>
+      <form class="logout-form" method="post" action="/__portal/logout">
+        <button type="submit" class="btn">退出</button>
+      </form>
+    </header>
+    <main id="grid" class="portal-grid"></main>
+  </div>
+  <script id="opendesignportal-projects" type="application/json">{"projects":[]}</script>
+  <script>
+    const data = JSON.parse(document.getElementById("opendesignportal-projects").textContent);
+    const projects = Array.isArray(data.projects) ? data.projects : [];
+    const grid = document.getElementById("grid");
+    const count = document.getElementById("count");
+    const query = document.getElementById("query");
+
+    function monogram(name) {
+      const parts = String(name).trim().split(/\s+/).filter(Boolean);
+      const letters = parts.length > 1 ? parts[0][0] + parts[1][0] : String(name).slice(0, 2);
+      return letters.toUpperCase();
+    }
+
+    function safeHref(value) {
+      if (typeof value !== "string" || value === "" || /^[a-z]+:/i.test(value) || value.startsWith("//")) {
+        return "";
+      }
+      return value;
+    }
+
+    function emptyState(title, message) {
+      const empty = document.createElement("div");
+      empty.className = "portal-empty";
+      const strong = document.createElement("strong");
+      strong.textContent = title;
+      empty.append(strong, document.createTextNode(message));
+      return empty;
+    }
+
+    function openIcon() {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(svg.namespaceURI, "path");
+      path.setAttribute("fill", "currentColor");
+      path.setAttribute("fill-rule", "evenodd");
+      path.setAttribute("clip-rule", "evenodd");
+      path.setAttribute("d", "m15.124 4.885l.039.034l4.014 3.568c.748.666 1.37 1.218 1.796 1.719c.448.526.767 1.093.767 1.795c0 .7-.32 1.268-.767 1.794c-.427.501-1.048 1.053-1.796 1.719l-4.014 3.568l-.039.034c-.324.288-.627.558-.889.73c-.257.17-.724.416-1.247.181s-.65-.747-.693-1.052c-.045-.31-.045-.716-.045-1.15v-1.62c-1.451.1-2.922.486-4.209 1.113c-1.513.737-2.721 1.782-3.377 3.031A.75.75 0 0 1 3.25 20c0-4.72 1.381-7.794 3.356-9.684c1.722-1.648 3.82-2.323 5.644-2.465V6.176c0-.435 0-.84.045-1.15c.043-.305.17-.817.693-1.052s.99.01 1.247.18c.262.173.565.442.889.731m-1.37.792l.412.363l3.972 3.531c.801.713 1.342 1.195 1.692 1.607c.337.395.41.626.41.822c0 .197-.073.428-.41.823c-.35.412-.89.894-1.692 1.607l-3.972 3.53q-.245.22-.413.363q-.004-.22-.003-.55V15.43a.75.75 0 0 0-.75-.75c-1.913 0-3.9.454-5.616 1.29a10.3 10.3 0 0 0-2.5 1.688c.369-3.047 1.458-5.013 2.76-6.257C9.264 9.85 11.31 9.322 13 9.322a.75.75 0 0 0 .75-.75V6.227c0-.22 0-.4.003-.55");
+      svg.append(path);
+      return svg;
+    }
+
+    function render(list) {
+      grid.replaceChildren();
+      if (projects.length === 0) {
+        count.textContent = "0 个项目";
+        const empty = emptyState("还没有 App 项目", "");
+        empty.append(document.createTextNode("使用 "));
+        const code = document.createElement("code");
+        code.textContent = "npm run create-project -- app-name";
+        empty.append(code, document.createTextNode(" 创建。构建之后，项目会出现在这里。"));
+        grid.append(empty);
+        return;
+      }
+      count.textContent = list.length === projects.length
+        ? projects.length + " 个项目"
+        : list.length + " / " + projects.length + " 个项目";
+      if (list.length === 0) {
+        grid.append(emptyState("没有匹配的项目", "换一个名称或简介再试。"));
+        return;
+      }
+      for (const project of list) {
+        const href = safeHref(project.href);
+        const card = document.createElement("a");
+        card.className = "portal-card";
+        card.href = href || "#";
+        if (!href) card.setAttribute("aria-disabled", "true");
+
+        const iconHref = safeHref(project.icon);
+        if (iconHref) {
+          const img = document.createElement("img");
+          img.className = "portal-icon";
+          img.alt = "";
+          img.src = iconHref;
+          card.append(img);
+        } else {
+          const mark = document.createElement("div");
+          mark.className = "portal-monogram";
+          mark.setAttribute("aria-hidden", "true");
+          mark.textContent = monogram(project.name || project.slug || "?");
+          card.append(mark);
+        }
+
+        const body = document.createElement("div");
+        body.className = "portal-copy";
+        const title = document.createElement("h2");
+        title.textContent = project.name || project.slug || "未命名项目";
+        body.append(title);
+        if (project.slug) {
+          const slug = document.createElement("p");
+          slug.className = "portal-slug";
+          slug.textContent = project.slug;
+          body.append(slug);
+        }
+        card.append(body);
+        const open = document.createElement("span");
+        open.className = "portal-open";
+        open.append(document.createTextNode("打开预览"), openIcon());
+        card.append(open);
+        grid.append(card);
+      }
+    }
+
+    query.addEventListener("input", () => {
+      const needle = query.value.trim().toLowerCase();
+      render(projects.filter((project) => {
+        const haystack = [project.name, project.slug, project.desc].join(" ").toLowerCase();
+        return haystack.includes(needle);
+      }));
+    });
+
+    render(projects);
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# System and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Secrets
+.env
+.env.*
+.dev.vars
+
+# Transient registration and sync state (keep preview/synced/.opendesignportal-sync.json)
+.opendesignportal-*.lock/
+.opendesignportal-create-*/
+.opendesignportal-sync-*/
+.opendesignportal-binding.json
+.opendesignportal-previous/
+
+# Dependencies and local Worker state
+node_modules/
+.wrangler/
+worker/.generated/
+
+# Local browser and code-index state
+.playwright-cli/
+.codegraph/
+.openidea/
+
+# Built preview site
+dist/
+

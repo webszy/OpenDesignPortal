@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML Canvas example</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    html, body { height: 100%; margin: 0; }
+  </style>
+</head>
+<body>
+  <html-canvas id="viewer"></html-canvas>
+  <script type="module">
+    import "../index.js";
+
+    const viewer = document.querySelector("#viewer");
+    viewer.setArtboards([
+      {
+        id: "home",
+        name: "Home",
+        src: "./screens/home.html",
+        width: 390,
+        height: 844,
+      },
+      {
+        id: "wallet",
+        name: "Wallet",
+        src: "./screens/wallet.html",
+        width: 390,
+        height: 844,
+      },
+    ]);
+    viewer.fitAll();
+  </script>
+</body>
+</html>
