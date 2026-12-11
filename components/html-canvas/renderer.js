@@ -1,20 +1,6 @@
-// HTML-in-Canvas renderer. It draws artboards and does not know about a host app.
-// Same-origin drawable iframes are direct children of one canvas. Pan and zoom
-// are a canvas transform, so each iframe keeps its CSS viewport.
-//
-// Chrome 157+ enables the API by default. Chromium 147–156 and Brave Stable need
-// chrome://flags/#canvas-draw-element. Other browsers have no API; callers fall back.
-// Set both layoutsubtree and content="drawable". Each drawn element is a direct
-// child with drawable. Chrome 155+ 2D drawElementImage() returns undefined and
-// syncs hit testing. Only a returned DOMMatrix is written to style.transform.
-// paint must not call requestPaint(); that loops. Snapshots omit cross-origin
-// frames and images, url() references, SVG use, system colors, visited links,
-// spelling markers, pending autofill, and subpixel antialiasing. CSS transforms
-// on the source are ignored. Overflow is clipped to the border box. display:none
-// has no box. This file was not executed in Chrome here, so device-pixel scale
-// is unverified: reset(), then setTransform(zoom, 0, 0, zoom, pan * dpr), and
-// draw at world * dpr so a zoom of 1 matches the device-pixel grid used by the
-// public examples.
+import { createViewportContent } from "./viewport-content.js";
+
+import { createScrollViewport, indexRows, viewportRange } from "./virtualizer.js";
 
 export const ARTBOARD_GAP = 64;
 export const ARTBOARD_TITLE_HEIGHT = 28;
@@ -64,7 +50,7 @@ function boardSize(value, fallback) {
   return Math.round(number);
 }
 
-export function layoutArtboards(artboards) {
+export function layoutArtboards(artboards, columns = 4, rowGap = ARTBOARD_GAP, columnGap = ARTBOARD_GAP) {
   const items = new Array(artboards.length);
   let x = 0;
   let y = 0;
@@ -81,13 +67,13 @@ export function layoutArtboards(artboards) {
       continue;
     }
     const block = ARTBOARD_LABEL_HEIGHT + height;
-    if (autoCount > 0 && x > 0 && x + width > ARTBOARD_ROW_WIDTH) {
+    if (autoCount > 0 && (columns ? autoCount % columns === 0 : x + width > ARTBOARD_ROW_WIDTH)) {
       x = 0;
-      y += rowHeight + ARTBOARD_GAP;
+      y += rowHeight + rowGap;
       rowHeight = 0;
     }
     items[index] = { id: board.id, x, y, width, height, labelHeight: ARTBOARD_LABEL_HEIGHT };
-    x += width + ARTBOARD_GAP;
+    x += width + columnGap;
     rowHeight = Math.max(rowHeight, block);
     autoCount += 1;
   }
@@ -198,20 +184,20 @@ export function zoomAt(view, pointerX, pointerY, nextZoom, minZoom = MIN_ZOOM) {
 function normalizeArtboards(artboards) {
   const list = [];
   const seenId = new Set();
-  const seenSrc = new Set();
   for (const board of artboards || []) {
     const raw = typeof board?.src === "string" ? board.src.trim() : "";
     const drawable = isDrawableHref(raw);
     const src = drawable && raw.startsWith("./") ? raw.slice(2) : raw;
     const id = String(board?.id || src || "");
-    if (!id || seenId.has(id) || (drawable && seenSrc.has(src))) continue;
+    if (!id || seenId.has(id)) continue;
     seenId.add(id);
-    if (drawable) seenSrc.add(src);
     const name = String(board?.name || src || id).replace(/\s+/g, " ").trim().slice(0, 120) || id;
     const item = {
       id,
       name,
       src,
+      url: drawable ? new URL(src, document.baseURI).href : "",
+      version: String(board?.version ?? board?.sourceVersion ?? ""),
       width: boardSize(board?.width, 390),
       height: boardSize(board?.height, 844),
       status: drawable ? "loading" : "error",
@@ -225,35 +211,6 @@ function normalizeArtboards(artboards) {
     list.push(item);
   }
   return list;
-}
-
-function styleBox(element, width, height) {
-  element.style.position = "absolute";
-  element.style.left = "0";
-  element.style.top = "0";
-  element.style.margin = "0";
-  element.style.boxSizing = "border-box";
-  element.style.width = width + "px";
-  element.style.height = height + "px";
-  element.style.overflow = "hidden";
-  element.style.outline = "none";
-}
-
-function createErrorFrame(name, width, height) {
-  const frame = document.createElement("div");
-  frame.title = "无法加载";
-  frame.setAttribute("aria-label", name || "无法加载");
-  frame.setAttribute("drawable", "");
-  styleBox(frame, width, height);
-  frame.style.border = "0";
-  frame.style.background = "#FFFFFF";
-  frame.style.display = "flex";
-  frame.style.alignItems = "center";
-  frame.style.justifyContent = "center";
-  frame.style.color = "#71717A";
-  frame.style.font = '14px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
-  frame.textContent = "无法加载";
-  return frame;
 }
 
 // A same-origin HTTP error document fires iframe.load just like a design.
@@ -279,11 +236,13 @@ function artboardRecord(node) {
     id: node.board.id,
     name: node.board.name,
     src: node.board.src,
+    ...(node.board.version ? { version: node.board.version } : {}),
     width: node.item.width,
     height: node.item.height,
     x: node.item.x,
     y: node.item.y,
     status: node.status,
+    resourceState: node.resourceState || "unmounted",
   };
 }
 
@@ -302,12 +261,19 @@ export function createHtmlCanvas(container, artboards, options = {}) {
   canvas.style.backgroundImage = "radial-gradient(#E4E4E7 1px, transparent 1px)";
   canvas.style.backgroundSize = "16px 16px";
   canvas.style.cursor = "grab";
-  canvas.style.touchAction = "none";
+  canvas.style.touchAction = "pan-y";
   canvas.style.overflow = "hidden";
   if (getComputedStyle(container).position === "static") container.style.position = "relative";
-  container.append(canvas);
+  const scroll = createScrollViewport(container, nextY => {
+    userAdjusted = true;
+    panY = nextY;
+    content.interact();
+    rangeDirty = viewDirty = true;
+    schedulePaint();
+  });
+  scroll.layer.append(canvas);
   if (!canvas.getContext("2d")) {
-    canvas.remove();
+    scroll.destroy();
     return null;
   }
 
@@ -318,61 +284,77 @@ export function createHtmlCanvas(container, artboards, options = {}) {
   overlay.style.overflow = "hidden";
   overlay.style.pointerEvents = "none";
   overlay.style.zIndex = "1";
-  container.append(overlay);
+  scroll.layer.append(overlay);
 
   let alive = true;
   let zoom = 1;
   let panX = VIEW_PADDING;
   let panY = VIEW_PADDING;
   let bounds = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
-  let nodes = [];
+  let nodes = [], rows = [];
+  const positiveColumns = n => Number.isFinite(n) ? Math.max(1, Math.floor(n)) : 4;
+  const gap = n => Number.isFinite(n) ? Math.max(0,n) : ARTBOARD_GAP;
+  const rowBuffer = n => Number.isFinite(n) ? Math.max(0,Math.floor(n)) : 1;
+  let columns = positiveColumns(options.columns), rowGap = gap(options.rowGap), columnGap = gap(options.columnGap);
+  let overscan = rowBuffer(options.overscanRows ?? options.overscan);
+  let lastTop = 0, direction = 1;
+  let fitMode = 'width';
   let selectedId = String(options.selectedId || "");
   let fitted = false;
   let pendingFit = false;
   let userAdjusted = false;
   let drag = null;
   let actions = normalizeActions(options.actions);
-  let actionButtons = [];
+  let visible = new Set();
+  let paintFrame = 0;
+  let viewDirty = true;
+  let rangeDirty = true, scrollDirty = true;
   let observer = null;
   let onWindowResize = null;
-  let firstPaint = 0;
   let fitFrame = 0;
   let geometrySuspended = false;
-  let loadGeneration = 0;
-  let frameChecks;
+
   let load = null;
   let loadClosed = false;
   let loadTimer = 0;
-  let drawTimer = 0;
 
-  function emit() {
-    const view = { zoom, panX, panY };
-    placeActions();
-    options.onViewChange?.(view);
+  const content = createViewportContent(canvas, options, {
+    frameStatus: frameLoadStatus,
+    status(node, value) {
+      node.status = value;
+      node.resourceState = content.state(node);
+      publishStatus(node);
+    },
+    schedule: schedulePaint,
+  });
+
+  function emit(interaction = false) {
+    if (interaction) content.interact();
+    scrollDirty = rangeDirty = viewDirty = true;
+    schedulePaint();
   }
 
-  function placeActions() {
-    if (!alive) return;
-    const view = { zoom, panX, panY };
-    const grouped = new Map();
-    for (const entry of actionButtons) {
-      const list = grouped.get(entry.node) || [];
-      list.push(entry);
-      grouped.set(entry.node, list);
+  const buttonSizes = new WeakMap();
+  const buttonObserver = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      const box = entry.borderBoxSize?.[0];
+      buttonSizes.set(entry.target, {width:box?.inlineSize || entry.target.offsetWidth, height:box?.blockSize || entry.target.offsetHeight});
     }
-    for (const node of nodes) {
-      const list = grouped.get(node) || [];
-      let offset = 0;
-      for (const entry of list) {
-        const width = entry.button.offsetWidth || ARTBOARD_TITLE_HEIGHT;
-        const height = entry.button.offsetHeight || ARTBOARD_TITLE_HEIGHT;
-        const box = artboardActionBox(node.item, view, { width, height, offset });
-        entry.button.style.left = box.x + "px";
-        entry.button.style.top = box.y + "px";
-        offset += width + 4;
-      }
-      placeTitle(node, offset > 0 ? offset - 4 : 0);
+    rangeDirty = true;
+    schedulePaint();
+  });
+
+  function placeActions(node) {
+    let offset = 0;
+    for (const button of node.buttons) {
+      const width = buttonSizes.get(button)?.width || ARTBOARD_TITLE_HEIGHT;
+      const height = buttonSizes.get(button)?.height || ARTBOARD_TITLE_HEIGHT;
+      const box = artboardActionBox(node.item, { zoom, panX, panY }, { width, height, offset });
+      button.style.left = box.x + "px";
+      button.style.top = box.y + "px";
+      offset += width + 4;
     }
+    placeTitle(node, Math.max(0, offset - 4));
   }
 
   function placeTitle(node, reserved) {
@@ -386,97 +368,109 @@ export function createHtmlCanvas(container, artboards, options = {}) {
     title.style.paddingRight = reserved + "px";
   }
 
-  function mountActions() {
-    overlay.replaceChildren();
-    actionButtons = [];
-    for (const node of nodes) if (node.title) overlay.append(node.title);
-    for (const node of nodes) {
-      for (const action of actions) {
-        let button = null;
-        try { button = action.create(artboardRecord(node)); }
-        catch { button = null; }
-        if (!(button instanceof HTMLElement)) continue;
-        button.classList.add("html-canvas-action");
-        button.draggable = false;
-        button.style.position = "absolute";
-        button.style.margin = "0";
-        button.style.pointerEvents = "auto";
-        button.addEventListener("pointerdown", (event) => {
-          event.stopPropagation();
-        });
-        overlay.append(button);
-        actionButtons.push({ button, node });
-      }
+  function removeChrome(node) {
+    node.title?.remove();
+    node.title = null;
+    for (const button of node.buttons) { buttonObserver.unobserve(button); button.remove(); }
+    node.buttons = [];
+  }
+
+  function mountActions(node) {
+    node.title = createTitle(node.board);
+    overlay.append(node.title);
+    for (const action of actions) {
+      let button;
+      try { button = action.create(artboardRecord(node)); }
+      catch { continue; }
+      if (!(button instanceof HTMLElement)) continue;
+      button.classList.add("html-canvas-action");
+      button.draggable = false;
+      Object.assign(button.style, { position: "absolute", margin: "0", pointerEvents: "auto" });
+      button.addEventListener("pointerdown", event => event.stopPropagation());
+      overlay.append(button);
+      node.buttons.push(button);
+      buttonObserver.observe(button);
     }
-    placeActions();
+    placeActions(node);
+  }
+
+  let adjacent = [];
+  function updateRange() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const top = -panY / zoom;
+    direction = Math.sign(top-lastTop) || direction;
+    lastTop = top;
+    const next = viewportRange(rows, {panX,panY,zoom}, width, height, ARTBOARD_LABEL_HEIGHT, overscan, direction);
+    adjacent = next.adjacent;
+    for (const node of visible) if (!next.visible.has(node)) removeChrome(node);
+    for (const node of next.visible) {
+      if (visible.has(node)) placeActions(node);
+      else mountActions(node);
+    }
+    visible = next.visible;
+    rangeDirty = false;
   }
 
   function schedulePaint() {
-    if (alive && typeof canvas.requestPaint === "function") canvas.requestPaint();
-  }
-
-  function drawNode(context, element, x, y) {
-    try {
-      const matrix = context.drawElementImage(element, x, y);
-      if (typeof DOMMatrix !== "undefined" && matrix instanceof DOMMatrix) {
-        element.style.transformOrigin = "0 0";
-        element.style.transform = matrix.toString();
+    if (!alive || paintFrame) return;
+    paintFrame = requestAnimationFrame(() => {
+      paintFrame = 0;
+      if ((window.devicePixelRatio || 1) !== observedDpr) trackDPR();
+      if (scrollDirty) {
+        syncScroll();
+        scrollDirty = false;
       }
-      return true;
-    } catch {
-      // No snapshot yet. The load, resize, and input paths request another paint.
-      return false;
-    }
+      if (rangeDirty) updateRange();
+      if (viewDirty) {
+        viewDirty = false;
+        options.onViewChange?.({ zoom, panX, panY });
+      }
+      if (!alive) return;
+      content.update(visible, adjacent, window.devicePixelRatio || 1, zoom, selectedId);
+      if (!geometrySuspended) noteDrawn(paintArtboards(true));
+    });
   }
 
-  // Chrome paints a drawable element's hit-test box above the top layer, so an
-  // open dialog cannot cover it. Parking the box far offscreen keeps that outline
-  // out of the viewport without clearing the pixels already on the canvas.
   function parkGeometry() {
     const context = canvas.getContext("2d");
-    if (!context) return;
     context.save();
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    for (const node of nodes) {
-      try { context.drawElementImage(node.label, -100000, -100000); } catch { /* not ready */ }
-      try { context.drawElementImage(node.frame, -100000, -100000); } catch { /* not ready */ }
-    }
+    context.resetTransform();
+    content.park(context);
     context.restore();
   }
 
   function paintArtboards(showSelection) {
     const context = canvas.getContext("2d");
-    if (!context) return;
-    const dpr = canvas.clientWidth > 0 ? canvas.width / canvas.clientWidth : (window.devicePixelRatio || 1);
-    if (typeof context.reset === "function") context.reset();
-    else {
-      context.setTransform(1, 0, 0, 1, 0, 0);
-      context.clearRect(0, 0, canvas.width, canvas.height);
-    }
+    const dpr = window.devicePixelRatio || 1;
+    context.resetTransform();
+    context.clearRect(0, 0, canvas.width, canvas.height);
     context.setTransform(zoom, 0, 0, zoom, panX * dpr, panY * dpr);
-    let framesDrawn = 0;
-    for (const node of nodes) {
-      const layers = artboardLayers(node.item);
-      drawNode(context, node.label, layers.label.x * dpr, layers.label.y * dpr);
-      if (drawNode(context, node.frame, layers.frame.x * dpr, layers.frame.y * dpr)) framesDrawn += 1;
+    let loaded = 0, failed = 0, deferred = 0;
+    for (const node of visible) {
+      const { frame } = artboardLayers(node.item);
+      const drawn = content.draw(context, node, frame);
+      node.resourceState = content.state(node);
+      const busy = !drawn && node.resourceState !== 'deferred';
+      if (node.busy !== busy || !node.title.hasAttribute('aria-busy')) {
+        node.title.setAttribute('aria-busy', String(busy));
+        node.busy = busy;
+      }
+      if (node.resourceState === 'deferred') deferred++;
+      else if (drawn && node.status === 'error') failed++;
+      else if (drawn) loaded++;
       if (!showSelection || node.item.id !== selectedId) continue;
-      context.save();
       context.strokeStyle = "#2563EB";
       context.lineWidth = (2 * dpr) / zoom;
-      // The title is screen-space chrome above the frame, so the outline stays on the design.
-      context.strokeRect(layers.frame.x * dpr - dpr, layers.frame.y * dpr - dpr, layers.frame.width * dpr + dpr * 2, layers.frame.height * dpr + dpr * 2);
-      context.restore();
+      context.strokeRect(frame.x * dpr - dpr, frame.y * dpr - dpr, frame.width * dpr + dpr * 2, frame.height * dpr + dpr * 2);
     }
-    return framesDrawn;
+    return {total:visible.size, loaded, failed, deferred};
   }
 
-  function onPaint() {
-    if (!alive) return;
-    if (geometrySuspended) {
-      parkGeometry();
-      return;
-    }
-    noteDrawn(paintArtboards(true));
+  function onPaint(event) {
+    if (!alive || !content.liveChanged(event)) return;
+    if (geometrySuspended) parkGeometry();
+    else schedulePaint();
   }
 
   function publishStatus(node) {
@@ -491,9 +485,10 @@ export function createHtmlCanvas(container, artboards, options = {}) {
       total,
       loaded,
       failed,
-      settled: Math.min(total, loaded + failed),
+      settled: Math.min(total, loaded + failed + (load?.deferred || 0)),
       indeterminate: total === 0,
     };
+    if (load?.deferred) snapshot.deferred = load.deferred;
     if (reason) snapshot.reason = reason;
     return snapshot;
   }
@@ -504,9 +499,7 @@ export function createHtmlCanvas(container, artboards, options = {}) {
 
   function clearLoadTimers() {
     window.clearTimeout(loadTimer);
-    window.clearTimeout(drawTimer);
     loadTimer = 0;
-    drawTimer = 0;
   }
 
   function closeLoad(reason) {
@@ -518,133 +511,89 @@ export function createHtmlCanvas(container, artboards, options = {}) {
     else options.onReady?.(snapshot);
   }
 
-  function noteSettled(ok) {
-    if (!sessionOpen()) return;
-    if (ok) load.loaded += 1;
-    else load.failed += 1;
-    options.onLoadingProgress?.(loadSnapshot());
-    if (load.loaded + load.failed >= load.total && fitted) schedulePaint();
-  }
-
-  function noteDrawn(framesDrawn) {
-    if (!sessionOpen()) return;
-    if (load.loaded + load.failed < load.total || !fitted) return;
-    if (nodes.length === 0 || framesDrawn >= nodes.length) {
-      closeLoad();
-      return;
+  function noteDrawn(progress) {
+    if (!sessionOpen() || !fitted || !canvas.clientWidth || !canvas.clientHeight) return;
+    const changed = Object.keys(progress).some(key => load[key] !== progress[key]);
+    load = progress;
+    if (changed) options.onLoadingProgress?.(loadSnapshot());
+    if (progress.loaded + progress.failed + progress.deferred === progress.total) return closeLoad();
+    // Each mounted HTML request has its own deadline. Give its terminal error
+    // one composition opportunity before reporting a stalled presentation.
+    if (changed || !loadTimer) {
+      clearTimeout(loadTimer);
+      loadTimer = setTimeout(() => closeLoad('timeout'), LOAD_TIMEOUT_MS + 1000);
     }
-    window.clearTimeout(drawTimer);
-    drawTimer = window.setTimeout(() => {
-      drawTimer = 0;
-      if (sessionOpen()) schedulePaint();
-    }, 100);
   }
 
-  function startLoad(total, failed) {
+  function startLoad() {
     clearLoadTimers();
     loadClosed = false;
-    load = { total, loaded: 0, failed, generation: loadGeneration };
+    load = {total:0,loaded:0,failed:0};
     options.onLoadingStart?.(loadSnapshot());
-    if (failed > 0) options.onLoadingProgress?.(loadSnapshot());
-    const generation = loadGeneration;
-    loadTimer = window.setTimeout(() => {
-      if (!alive || generation !== loadGeneration) return;
-      frameChecks.abort();
-      closeLoad("timeout");
-    }, LOAD_TIMEOUT_MS);
-    if (failed >= total && fitted) schedulePaint();
   }
 
-  function showLoadError(node) {
-    const frame = createErrorFrame(node.board.name, node.item.width, node.item.height);
-    node.frame.replaceWith(frame);
-    node.frame = frame;
-    node.label.title = "无法加载";
+  function createTitle(board) {
+    const title = document.createElement("div");
+    title.textContent = board.name;
+    title.style.position = "absolute";
+    title.style.boxSizing = "border-box";
+    title.style.margin = "0";
+    title.style.padding = "0";
+    title.style.border = "0";
+    title.style.boxShadow = "none";
+    title.style.height = ARTBOARD_TITLE_HEIGHT + "px";
+    title.style.font = "500 13px/" + ARTBOARD_TITLE_HEIGHT + "px ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif";
+    title.style.lineHeight = ARTBOARD_TITLE_HEIGHT + "px";
+    title.style.color = "#52525B";
+    title.style.background = "transparent";
+    title.style.textAlign = "left";
+    title.style.whiteSpace = "nowrap";
+    title.style.overflow = "hidden";
+    title.style.textOverflow = "ellipsis";
+    title.style.pointerEvents = "none";
+    return title;
   }
 
-  function rebuild(next) {
-    loadGeneration += 1;
-    frameChecks?.abort();
-    frameChecks = new AbortController();
-    loadClosed = true;
-    clearLoadTimers();
-    for (const node of nodes) {
-      node.label.remove();
-      node.frame.remove();
-      node.title?.remove();
-    }
-    nodes = [];
+  function rebuild(next, startSession = true) {
+    const previous = new Map(nodes.map(node => [node.board.id, node]));
     const normalized = normalizeArtboards(next);
-    const layout = layoutArtboards(normalized);
+    const layout = layoutArtboards(normalized, columns, rowGap, columnGap);
     bounds = layout.bounds;
-    const generation = loadGeneration;
-    let immediateFailed = 0;
-    normalized.forEach((board, index) => {
-      const item = layout.items[index];
-      const label = document.createElement("div");
-      label.setAttribute("drawable", "");
-      styleBox(label, item.width, item.labelHeight);
-      label.style.background = "transparent";
-      const title = document.createElement("div");
-      title.textContent = board.name;
-      title.style.position = "absolute";
-      title.style.boxSizing = "border-box";
-      title.style.margin = "0";
-      title.style.padding = "0";
-      title.style.border = "0";
-      title.style.boxShadow = "none";
-      title.style.height = ARTBOARD_TITLE_HEIGHT + "px";
-      title.style.font = "500 13px/" + ARTBOARD_TITLE_HEIGHT + "px ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif";
-      title.style.lineHeight = ARTBOARD_TITLE_HEIGHT + "px";
-      title.style.color = "#52525B";
-      title.style.background = "transparent";
-      title.style.textAlign = "left";
-      title.style.whiteSpace = "nowrap";
-      title.style.overflow = "hidden";
-      title.style.textOverflow = "ellipsis";
-      title.style.pointerEvents = "none";
-      overlay.append(title);
-      const failed = board.status === "error";
-      const frame = failed ? createErrorFrame(board.name, item.width, item.height) : document.createElement("iframe");
-      if (!failed) {
-        frame.title = board.name;
-        frame.setAttribute("drawable", "");
-        styleBox(frame, item.width, item.height);
-        frame.style.border = "0";
-        frame.style.background = "#FFFFFF";
-      } else label.title = "无法加载";
-      const node = { item, board, label, frame, title, status: board.status, settled: failed };
-      if (failed) immediateFailed += 1;
-      else {
-        function settle(status) {
-          if (!alive || generation !== loadGeneration || node.settled || status === "loading") return;
-          node.settled = true;
-          node.status = status;
-          if (status === "error") showLoadError(node);
-          publishStatus(node);
-          schedulePaint();
-          noteSettled(status === "ready");
-        }
-        frame.addEventListener("load", async () => {
-          if (!node.srcAssigned || node.settled || generation !== loadGeneration || !alive) return;
-          settle(await frameLoadStatus(frame, frameChecks.signal));
-        });
-        frame.addEventListener("error", (event) => {
-          event.stopPropagation();
-          settle("error");
-        });
+    nodes = normalized.map((board, index) => {
+      const old = previous.get(board.id);
+      previous.delete(board.id);
+      if (old && (old.status !== "error" || board.status === "error") &&
+          old.board.url === board.url && old.board.src === board.src && old.board.version === board.version &&
+          old.board.width === board.width && old.board.height === board.height) {
+        const metadataChanged = old.board.name !== board.name || old.item.x !== layout.items[index].x || old.item.y !== layout.items[index].y;
+        old.board = board;
+        old.item = layout.items[index];
+        if (metadataChanged && visible.delete(old)) removeChrome(old);
+        return old;
       }
-      canvas.append(label, frame);
-      nodes.push(node);
+      if (old) discard(old);
+      return { board, item: layout.items[index], title: null, buttons: [], status: board.status, resourceState: "unmounted" };
     });
-    if (!nodes.some((node) => node.item.id === selectedId)) selectedId = nodes[0]?.item.id || "";
-    mountActions();
-    startLoad(nodes.length, immediateFailed);
-    for (const node of nodes) {
-      if (node.status === "error") continue;
-      node.srcAssigned = true;
-      node.frame.src = node.board.src;
-    }
+    for (const node of previous.values()) discard(node);
+    if (!nodes.some(node => node.item.id === selectedId)) selectedId = nodes[0]?.item.id || "";
+    scrollDirty = rangeDirty = true;
+    rows = indexRows(nodes);
+    if (startSession) startLoad();
+    schedulePaint();
+  }
+
+  function discard(node) {
+    content.invalidate(node);
+    visible.delete(node);
+    removeChrome(node);
+  }
+
+  function topTranslation(scale) {
+    return VIEW_PADDING + ARTBOARD_LABEL_HEIGHT - (bounds.minY + ARTBOARD_LABEL_HEIGHT)*scale;
+  }
+
+  function syncScroll() {
+    scroll.sync(panY, topTranslation(zoom), bounds.maxY*zoom + VIEW_PADDING);
   }
 
   function applyFit() {
@@ -654,29 +603,44 @@ export function createHtmlCanvas(container, artboards, options = {}) {
     }
     pendingFit = false;
     fitted = true;
-    const view = fitView(bounds, canvas.clientWidth, canvas.clientHeight, VIEW_PADDING);
-    zoom = view.zoom;
-    panX = view.panX;
-    panY = view.panY;
-    emit();
+    if (fitMode === 'width' || fitMode === 'actual-size') {
+      const span = Math.max(1, bounds.maxX-bounds.minX);
+      zoom = fitMode === 'actual-size' ? 1 : Math.min(MAX_ZOOM, Math.max(1, canvas.clientWidth-2*VIEW_PADDING)/span);
+      panX = (canvas.clientWidth-span*zoom)/2 - bounds.minX*zoom;
+      panY = topTranslation(zoom);
+    } else {
+      const view = fitView(bounds, canvas.clientWidth, canvas.clientHeight, VIEW_PADDING);
+      zoom = view.zoom;
+      panX = view.panX;
+      panY = view.panY;
+    }
+    emit(userAdjusted);
     schedulePaint();
   }
 
   function applySize(width, height) {
+    scrollDirty = rangeDirty = true;
     const nextWidth = Math.max(1, Math.round(width));
     const nextHeight = Math.max(1, Math.round(height));
     if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
       canvas.width = nextWidth;
       canvas.height = nextHeight;
     }
-    if ((pendingFit || (!userAdjusted && !fitted)) && canvas.clientWidth > 0 && canvas.clientHeight > 0) {
+    if ((pendingFit || !userAdjusted) && canvas.clientWidth > 0 && canvas.clientHeight > 0) {
       applyFit();
       return;
     }
     schedulePaint();
   }
 
+  function fitWidth(actualSize = false) {
+    fitMode = actualSize ? 'actual-size' : 'width';
+    userAdjusted = false;
+    applyFit();
+  }
+
   function fitAll() {
+    fitMode = 'all';
     userAdjusted = true;
     applyFit();
   }
@@ -689,11 +653,12 @@ export function createHtmlCanvas(container, artboards, options = {}) {
     zoom = view.zoom;
     panX = view.panX;
     panY = view.panY;
-    emit();
+    emit(userAdjusted);
     schedulePaint();
   }
 
   function zoomTo(x, y, nextZoom) {
+    scroll.read();
     userAdjusted = true;
     pendingFit = false;
     fitted = true;
@@ -702,7 +667,7 @@ export function createHtmlCanvas(container, artboards, options = {}) {
     zoom = next.zoom;
     panX = next.panX;
     panY = next.panY;
-    emit();
+    emit(true);
     schedulePaint();
   }
 
@@ -711,17 +676,33 @@ export function createHtmlCanvas(container, artboards, options = {}) {
     zoomTo(rect.width / 2, rect.height / 2, Number(nextZoom));
   }
 
+  function panBy(dx,dy) {
+    scroll.read();
+    panX += dx;
+    panY += dy;
+    userAdjusted = true;
+    emit(true);
+  }
+
   function onWheel(event) {
     if (!alive) return;
-    if (event.target !== canvas && event.target !== container && !canvas.contains(event.target)) return;
+    if (!event.ctrlKey && !event.metaKey) {
+      if (!event.deltaX) return; // Native vertical scroll, including trackpad momentum.
+      event.preventDefault();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+      scroll.port.scrollTop += event.deltaY*unit;
+      panBy(-event.deltaX*unit,0);
+      return;
+    }
     event.preventDefault();
     const rect = canvas.getBoundingClientRect();
     zoomTo(event.clientX - rect.left, event.clientY - rect.top, zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
   }
 
   function onPointerDown(event) {
-    const onLabel = nodes.some((node) => node.label === event.target);
-    if (event.button !== 1 && event.target !== canvas && !onLabel) return;
+    if (event.pointerType === "touch") return;
+    scroll.read();
+    if (event.button !== 1 && event.target !== canvas) return;
     event.preventDefault();
     userAdjusted = true;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, panX, panY };
@@ -733,7 +714,7 @@ export function createHtmlCanvas(container, artboards, options = {}) {
     if (!drag || event.pointerId !== drag.id) return;
     panX = drag.panX + (event.clientX - drag.x);
     panY = drag.panY + (event.clientY - drag.y);
-    emit();
+    emit(true);
     schedulePaint();
   }
 
@@ -754,8 +735,14 @@ export function createHtmlCanvas(container, artboards, options = {}) {
     observer = new ResizeObserver((entries) => {
       const entry = entries[0];
       const box = entry?.devicePixelContentBoxSize?.[0];
-      if (box && box.inlineSize > 0 && box.blockSize > 0) applySize(box.inlineSize, box.blockSize);
-      else applySize(entry.contentRect.width * (window.devicePixelRatio || 1), entry.contentRect.height * (window.devicePixelRatio || 1));
+      const ratio = window.devicePixelRatio || 1;
+      const width = entry.contentRect.width * ratio;
+      const height = entry.contentRect.height * ratio;
+      // Some browsers report physical screen pixels here even with an emulated
+      // DPR. Keep the backing store and the composition transform at one scale.
+      if (box && Math.abs(box.inlineSize - width) <= 1 && Math.abs(box.blockSize - height) <= 1) {
+        applySize(box.inlineSize, box.blockSize);
+      } else applySize(width, height);
     });
     observer.observe(canvas, { box: "device-pixel-content-box" });
   } catch {
@@ -772,7 +759,21 @@ export function createHtmlCanvas(container, artboards, options = {}) {
     };
     window.addEventListener("resize", onWindowResize);
   }
-  firstPaint = window.setTimeout(schedulePaint, 50);
+  let dprQuery, observedDpr;
+  function trackDPR() {
+    dprQuery?.removeEventListener('change', trackDPR);
+    const ratio = window.devicePixelRatio || 1;
+    dprQuery = window.matchMedia(`(resolution: ${ratio}dppx)`);
+    dprQuery.addEventListener('change',trackDPR);
+    observedDpr = ratio;
+    if (alive) applySize(canvas.clientWidth*ratio,canvas.clientHeight*ratio);
+  }
+  trackDPR();
+  // Some Chromium device-scale changes update devicePixelRatio silently.
+  // This read neither measures layout nor requests paint at a stable DPR.
+  const dprTimer = window.setInterval(() => {
+    if (!document.hidden && (window.devicePixelRatio || 1) !== observedDpr) trackDPR();
+  }, 1000);
   fitFrame = window.requestAnimationFrame(() => {
     if (!alive || userAdjusted || fitted || canvas.clientWidth <= 0 || canvas.clientHeight <= 0) return;
     applyFit();
@@ -782,8 +783,18 @@ export function createHtmlCanvas(container, artboards, options = {}) {
   return {
     canvas,
     getZoom: () => zoom,
-    getArtboards: () => nodes.map(artboardRecord),
+    getStats: () => ({...content.stats(),visible:visible.size,overscan:adjacent.length,scrollTop:scroll.port.scrollTop}),
+    refreshArtboard(id) {
+      const node = nodes.find(n => n.board.id === id);
+      if (!node) return;
+      content.invalidate(node);
+      schedulePaint();
+    },
+    getArtboards: () => nodes.map(node => ({...artboardRecord(node),resourceState:content.state(node)})),
     fitAll,
+    fitWidth: () => fitWidth(),
+    centerActualSize: () => fitWidth(true),
+    panBy,
     setZoom,
     resetView: reset,
     select(id) {
@@ -797,25 +808,41 @@ export function createHtmlCanvas(container, artboards, options = {}) {
         parkGeometry();
       } else schedulePaint();
     },
+    setLayout(changes = {}) {
+      if (!alive) return;
+      const nextColumns = positiveColumns(changes.columns ?? columns);
+      const nextRowGap = gap(changes.rowGap ?? rowGap);
+      const nextColumnGap = gap(changes.columnGap ?? columnGap);
+      overscan = rowBuffer(changes.overscanRows ?? overscan);
+      if (nextColumns !== columns || nextRowGap !== rowGap || nextColumnGap !== columnGap) {
+        columns = nextColumns;
+        rowGap = nextRowGap;
+        columnGap = nextColumnGap;
+        rebuild(nodes.map(node => node.board), false);
+        if (!userAdjusted) applyFit();
+      }
+      emit();
+    },
     setArtboards(next) {
+      if (!alive) return;
       rebuild(next);
       if (!userAdjusted) applyFit();
       else schedulePaint();
     },
     setActions(next) {
       actions = normalizeActions(next);
-      mountActions();
+      for (const node of visible) { removeChrome(node); mountActions(node); }
       schedulePaint();
     },
     destroy() {
       if (!alive) return;
       alive = false;
-      loadGeneration += 1;
-      frameChecks.abort();
       loadClosed = true;
       clearLoadTimers();
       observer?.disconnect();
-      window.clearTimeout(firstPaint);
+      buttonObserver.disconnect();
+      window.clearInterval(dprTimer);
+      dprQuery?.removeEventListener("change",trackDPR);
       window.cancelAnimationFrame(fitFrame);
       canvas.removeEventListener("paint", onPaint);
       container.removeEventListener("wheel", onWheel, { capture: true });
@@ -824,10 +851,17 @@ export function createHtmlCanvas(container, artboards, options = {}) {
       canvas.removeEventListener("pointerup", onPointerUp);
       canvas.removeEventListener("pointercancel", onPointerUp);
       if (onWindowResize) window.removeEventListener("resize", onWindowResize);
+      cancelAnimationFrame(paintFrame);
+      content.destroy();
+      overlay.replaceChildren();
       overlay.remove();
-      canvas.remove();
-      actionButtons = [];
+      scroll.destroy();
+      canvas.width = canvas.height = 1;
+      actions = [];
+      visible.clear();
+      adjacent = [];
       nodes = [];
+      rows = [];
     },
   };
 }

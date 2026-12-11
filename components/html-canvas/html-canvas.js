@@ -10,7 +10,7 @@ export class HtmlCanvasElement extends HTMLElement {
   #actions = [];
   #selectedId = "";
   #zoom = null;
-  #pendingFit = false;
+  #pendingFit = null;
   #pendingReset = false;
   #failed = false;
 
@@ -23,6 +23,10 @@ export class HtmlCanvasElement extends HTMLElement {
     this.#controller = null;
   }
 
+  #number(name) {
+    return this.hasAttribute(name) ? Number(this.getAttribute(name)) : undefined;
+  }
+
   #ensure() {
     if (!this.isConnected || this.#controller || this.#failed) return;
     if (!supportsHtmlInCanvas()) {
@@ -31,6 +35,18 @@ export class HtmlCanvasElement extends HTMLElement {
       return;
     }
     this.#controller = createHtmlCanvas(this, this.#artboards, {
+      mode: this.getAttribute("render-mode"),
+      columns: this.#number('columns'),
+      rowGap: this.#number('row-gap'),
+      columnGap: this.#number('column-gap'),
+      overscanRows: this.#number('overscan-rows'),
+      maxLiveIframes: this.#number('max-live-iframes'),
+      cacheBytes: this.hasAttribute("cache-bytes") ? Number(this.getAttribute("cache-bytes")) : undefined,
+      concurrency: this.hasAttribute("capture-concurrency") ? Number(this.getAttribute("capture-concurrency")) : undefined,
+      adaptiveResolution: this.getAttribute("adaptive-resolution") !== "false",
+      resolutionLevels: this.getAttribute("resolution-levels")?.split(",").map(Number),
+      maxResolutionScale: this.hasAttribute("max-resolution-scale") ? Number(this.getAttribute("max-resolution-scale")) : undefined,
+      resolutionUpgradeDelay: this.hasAttribute("resolution-upgrade-delay") ? Number(this.getAttribute("resolution-upgrade-delay")) : undefined,
       selectedId: this.#selectedId,
       actions: this.#actions,
       ariaLabel: this.getAttribute("aria-label") || "Artboards",
@@ -61,7 +77,7 @@ export class HtmlCanvasElement extends HTMLElement {
     if (this.#selectedId) this.#controller.select(this.#selectedId);
     if (this.#zoom != null) this.#controller.setZoom(this.#zoom);
     else if (this.#pendingReset) this.#controller.resetView();
-    else if (this.#pendingFit) this.#controller.fitAll();
+    else if (this.#pendingFit) this.#controller[this.#pendingFit]();
     this.#zoom = null;
     this.#pendingFit = false;
     this.#pendingReset = false;
@@ -78,6 +94,21 @@ export class HtmlCanvasElement extends HTMLElement {
     return this.#artboards.map((board) => ({ ...board }));
   }
 
+  refreshArtboard(id) {
+    this.#controller?.refreshArtboard(id);
+  }
+
+  getStats() {
+    return this.#controller?.getStats() ?? null;
+  }
+
+  setLayout(changes = {}) {
+    for (const [key,attr] of Object.entries({columns:'columns',rowGap:'row-gap',columnGap:'column-gap',overscanRows:'overscan-rows'})) {
+      if (Number.isFinite(changes[key])) this.setAttribute(attr,String(changes[key]));
+    }
+    this.#controller?.setLayout(changes);
+  }
+
   setActions(actions) {
     this.#actions = Array.isArray(actions) ? actions.filter((action) => action && typeof action.create === "function") : [];
     this.#controller?.setActions(this.#actions);
@@ -86,7 +117,25 @@ export class HtmlCanvasElement extends HTMLElement {
   fitAll() {
     if (this.#controller) this.#controller.fitAll();
     else {
-      this.#pendingFit = true;
+      this.#pendingFit = "fitAll";
+      this.#pendingReset = false;
+      this.#zoom = null;
+    }
+  }
+
+  fitWidth() {
+    if (this.#controller) this.#controller.fitWidth();
+    else {
+      this.#pendingFit = 'fitWidth';
+      this.#pendingReset = false;
+      this.#zoom = null;
+    }
+  }
+
+  centerActualSize() {
+    if (this.#controller) this.#controller.centerActualSize();
+    else {
+      this.#pendingFit = "centerActualSize";
       this.#pendingReset = false;
       this.#zoom = null;
     }

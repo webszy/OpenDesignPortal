@@ -18,14 +18,14 @@ import {
   zoomAt,
 } from "../../components/html-canvas/renderer.js";
 
-test("artboards wrap onto rows and keep labels above each page", () => {
+test("legacy width-based rows wrap and keep labels above each page", () => {
   const boards = [
     { id: "a", width: 390, height: 844 },
     { id: "b", width: 390, height: 844 },
     { id: "c", width: 1440, height: 900 },
     { id: "d", width: 1440, height: 900 },
   ];
-  const layout = layoutArtboards(boards);
+  const layout = layoutArtboards(boards,0);
   assert.deepEqual(layout.items.map((item) => item.id), ["a", "b", "c", "d"]);
   assert.equal(layout.items[0].x, 0);
   assert.equal(layout.items[1].x, 454);

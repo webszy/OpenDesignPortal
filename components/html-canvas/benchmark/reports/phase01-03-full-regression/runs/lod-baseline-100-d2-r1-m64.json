@@ -1,0 +1,261 @@
+{
+  "key": "lod-baseline-100-d2-r1-m64",
+  "job": "lod",
+  "impl": "baseline",
+  "count": 100,
+  "dpr": 2,
+  "repeat": 1,
+  "budgetMiB": 64,
+  "start": "2026-12-10T18:33:40.221Z",
+  "scenarios": [
+    {
+      "id": "zoom-0.1",
+      "zoom": 0.1,
+      "ms": 499.89999997615814,
+      "frames": 29,
+      "fps": 60.004138216428714,
+      "p50": 16.69999999999999,
+      "p99": 16.80000000000001,
+      "p95": 16.80000000000001,
+      "maxFrameMs": 16.80000000000001,
+      "over33ms": 0,
+      "recoveryMs": 598.5,
+      "pixels": 331500,
+      "sizes": {
+        "65x85": 60
+      },
+      "resolutions": {
+        "0.25": 60
+      },
+      "bytes": 1326000,
+      "peakAccountedBytes": 1370200,
+      "active": 0,
+      "peakIframes": 2,
+      "hits": 0,
+      "misses": 44,
+      "hitRate": 0,
+      "captures": 60,
+      "captureMs": 13.399999380111694,
+      "prepareMs": 2011.7000002861023,
+      "upgrades": 0,
+      "downgrades": 0,
+      "upgradesDuringGesture": 0,
+      "fallbacks": 0,
+      "durationMs": {
+        "LayoutDuration": 16.413,
+        "ScriptDuration": 81.593,
+        "TaskDuration": 329.926,
+        "ProcessTime": 475.06800000000004
+      },
+      "rendererRSSMiB": 313.734375
+    },
+    {
+      "id": "zoom-0.25",
+      "zoom": 0.25,
+      "ms": 494.59999990463257,
+      "frames": 29,
+      "fps": 59.99172527927181,
+      "p50": 16.699999999999818,
+      "p99": 16.799999999999955,
+      "p95": 16.799999999999955,
+      "maxFrameMs": 16.799999999999955,
+      "over33ms": 0,
+      "recoveryMs": 784.8000000715256,
+      "pixels": 663000,
+      "sizes": {
+        "65x85": 40,
+        "130x170": 20
+      },
+      "resolutions": {
+        "0.25": 40,
+        "0.5": 20
+      },
+      "bytes": 2652000,
+      "peakAccountedBytes": 2873000,
+      "active": 0,
+      "peakIframes": 2,
+      "hits": 0,
+      "misses": 0,
+      "hitRate": null,
+      "captures": 20,
+      "captureMs": 9.799999952316284,
+      "prepareMs": 706.9999998807907,
+      "upgrades": 20,
+      "downgrades": 0,
+      "upgradesDuringGesture": 0,
+      "fallbacks": 0,
+      "durationMs": {
+        "LayoutDuration": 12.038,
+        "ScriptDuration": 44.52199999999999,
+        "TaskDuration": 185.04999999999995,
+        "ProcessTime": 304.17600000000004
+      },
+      "rendererRSSMiB": 316.375
+    },
+    {
+      "id": "zoom-0.5",
+      "zoom": 0.5,
+      "ms": 500.59999990463257,
+      "frames": 29,
+      "fps": 59.99172527927187,
+      "p50": 16.699999999999818,
+      "p99": 16.800000000000182,
+      "p95": 16.800000000000182,
+      "maxFrameMs": 16.800000000000182,
+      "over33ms": 0,
+      "recoveryMs": 483.40000009536743,
+      "pixels": 1193400,
+      "sizes": {
+        "65x85": 40,
+        "130x170": 12,
+        "260x340": 8
+      },
+      "resolutions": {
+        "1": 8,
+        "0.25": 40,
+        "0.5": 12
+      },
+      "bytes": 4773600,
+      "peakAccountedBytes": 5657600,
+      "active": 0,
+      "peakIframes": 2,
+      "hits": 0,
+      "misses": 0,
+      "hitRate": null,
+      "captures": 8,
+      "captureMs": 4.0000001192092896,
+      "prepareMs": 304.700000166893,
+      "upgrades": 8,
+      "downgrades": 0,
+      "upgradesDuringGesture": 0,
+      "fallbacks": 0,
+      "durationMs": {
+        "LayoutDuration": 8.352000000000004,
+        "ScriptDuration": 27.665999999999983,
+        "TaskDuration": 133.654,
+        "ProcessTime": 195.019
+      },
+      "rendererRSSMiB": 316.46875
+    },
+    {
+      "id": "zoom-1",
+      "zoom": 1,
+      "ms": 495.7999999523163,
+      "frames": 29,
+      "fps": 60.00413821642881,
+      "p50": 16.699999999999818,
+      "p99": 16.800000000000182,
+      "p95": 16.800000000000182,
+      "maxFrameMs": 16.800000000000182,
+      "over33ms": 0,
+      "recoveryMs": 383.60000002384186,
+      "pixels": 2254200,
+      "sizes": {
+        "65x85": 40,
+        "130x170": 12,
+        "260x340": 4,
+        "520x680": 4
+      },
+      "resolutions": {
+        "1": 4,
+        "2": 4,
+        "0.25": 40,
+        "0.5": 12
+      },
+      "bytes": 9016800,
+      "peakAccountedBytes": 12552800,
+      "active": 0,
+      "peakIframes": 2,
+      "hits": 0,
+      "misses": 0,
+      "hitRate": null,
+      "captures": 4,
+      "captureMs": 3.600000023841858,
+      "prepareMs": 171.40000009536743,
+      "upgrades": 4,
+      "downgrades": 0,
+      "upgradesDuringGesture": 0,
+      "fallbacks": 0,
+      "durationMs": {
+        "LayoutDuration": 6.17799999999999,
+        "ScriptDuration": 20.94900000000004,
+        "TaskDuration": 103.86300000000006,
+        "ProcessTime": 161.41899999999987
+      },
+      "rendererRSSMiB": 316.90625
+    },
+    {
+      "id": "zoom-2",
+      "zoom": 2,
+      "ms": 495.10000002384186,
+      "frames": 29,
+      "fps": 60.0041382164287,
+      "p50": 16.699999999999818,
+      "p99": 16.700000000000728,
+      "p95": 16.700000000000728,
+      "maxFrameMs": 16.700000000000728,
+      "over33ms": 0,
+      "recoveryMs": 0,
+      "pixels": 2254200,
+      "sizes": {
+        "65x85": 40,
+        "130x170": 12,
+        "260x340": 4,
+        "520x680": 4
+      },
+      "resolutions": {
+        "1": 4,
+        "2": 4,
+        "0.25": 40,
+        "0.5": 12
+      },
+      "bytes": 9016800,
+      "peakAccountedBytes": 12552800,
+      "active": 0,
+      "peakIframes": 2,
+      "hits": 0,
+      "misses": 0,
+      "hitRate": null,
+      "captures": 0,
+      "captureMs": 0,
+      "prepareMs": 0,
+      "upgrades": 0,
+      "downgrades": 0,
+      "upgradesDuringGesture": 0,
+      "fallbacks": 0,
+      "durationMs": {
+        "LayoutDuration": 4.0830000000000055,
+        "ScriptDuration": 9.72599999999997,
+        "TaskDuration": 59.49400000000014,
+        "ProcessTime": 96.49800000000005
+      },
+      "rendererRSSMiB": 317.203125
+    }
+  ],
+  "windows": [],
+  "errors": [],
+  "destroyed": {
+    "pixels": 0,
+    "active": 0,
+    "reserved": 0
+  },
+  "controlledRevisit": {
+    "cold": {
+      "pixelMs": 116.19999992847443,
+      "visibleReadyMs": 146.59999990463257,
+      "settledMs": 314,
+      "captures": 4,
+      "mounts": 4,
+      "requests": 4
+    },
+    "hot": {
+      "pixelMs": 24.699999928474426,
+      "visibleReadyMs": 24.799999952316284,
+      "settledMs": 313.2999999523163,
+      "captures": 0,
+      "mounts": 0,
+      "requests": 0
+    }
+  },
+  "finished": true
+}

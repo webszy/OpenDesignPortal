@@ -1,6 +1,7 @@
 // Resolved from dist/viewer.js. The package source is components/html-canvas/.
 import { measureComponent, previewFrameSize } from "./component-frame.js";
-import { isDrawableHref, supportsHtmlInCanvas } from "./html-canvas/index.js";
+import { ARTBOARD_LABEL_HEIGHT, isDrawableHref, supportsHtmlInCanvas } from "./html-canvas/index.js";
+import { frameLoadStatus } from "./html-canvas/renderer.js";
 import { screenChromeName } from "./screen-label.js";
 import { implementationPrompt, screenFileUrl } from "./screen-prompt.js";
 
@@ -47,6 +48,7 @@ try {
 } catch {
   catalog = {};
 }
+const screenGroups = readScreenGroups();
 
 function metaContent(name) {
   const value = document.querySelector(`meta[name="${name}"]`)?.getAttribute("content")?.trim() || "";
@@ -217,8 +219,18 @@ function list(name) {
   return Array.isArray(value) ? value.filter((item) => item && typeof item.file === "string" && typeof item.href === "string" && isDrawableHref(item.href)) : [];
 }
 
-function screens() {
-  return list("screens").filter((item) => item.kind === "html");
+function readScreenGroups() {
+  const pages = new Map(list("screens").filter(item => item.kind === "html").map(item => [item.file, item]));
+  return (catalog.screenGroups || []).map(({ id, label, files }) => ({
+    id, label, items: files.map(file => pages.get(file)).filter(Boolean),
+  })).filter(group => group.items.length);
+}
+
+function resolveScreenGroup({ file, group }) {
+  return (file && screenGroups.find(entry => entry.items.some(item => item.file === file)))
+    || screenGroups.find(entry => entry.id === group)
+    || screenGroups[0]
+    || null;
 }
 
 function prototypeEntry() {
@@ -269,12 +281,14 @@ function parseRoute() {
   const head = (slash === -1 ? raw : raw.slice(0, slash)).toLowerCase();
   const category = CATEGORY_ALIAS[head] || "screens";
   const file = (category === "screens" || category === "prd") && slash !== -1 ? raw.slice(slash + 1) : "";
-  const version = new URLSearchParams(location.search).get("version") || "";
-  return { category, file, version };
+  const params = new URLSearchParams(location.search);
+  return { category, file, version: params.get("version") || "", group: params.get("group") || "" };
 }
 
-function writeHash(category, file, version) {
+function writeHash(category, file, version, group) {
   const params = new URLSearchParams(location.search);
+  if (category === "screens" && group) params.set("group", group);
+  else params.delete("group");
   if (category === "prd") {
     const id = version || prdVersionId || resolvePrdVersion({ category, file, version: params.get("version") || "" })?.id || "";
     if (id) params.set("version", id);
@@ -293,7 +307,7 @@ function writeHash(category, file, version) {
 
 function isEmptyCategory(id) {
   if (id === "prototypes") return !prototypeEntry();
-  if (id === "screens") return screens().length === 0;
+  if (id === "screens") return screenGroups.length === 0;
   return list(id).length === 0;
 }
 
@@ -345,7 +359,7 @@ function showEmpty(message) {
   stage.append(paragraph);
 }
 
-let screensLoadToken = 0;
+let screensLoad = null;
 let screensFadeTimer = 0;
 const SCREEN_LOAD_FADE_MS = 180;
 
@@ -390,32 +404,34 @@ function showScreensLoading() {
 }
 
 function beginScreensLoading() {
-  screensLoadToken += 1;
+  screensLoad?.abort();
+  screensLoad = new AbortController();
   showScreensLoading();
-  return screensLoadToken;
+  return screensLoad.signal;
 }
 
 function cancelScreensLoading() {
-  screensLoadToken += 1;
+  screensLoad?.abort();
+  screensLoad = null;
   hideScreensRetry();
   hideScreensLoading(true);
 }
 
-function settleScreensLoading(token) {
-  if (token !== screensLoadToken) return;
+function settleScreensLoading(signal) {
+  if (signal.aborted) return;
   hideScreensRetry();
   hideScreensLoading(false);
 }
 
-function failScreensLoading(token) {
-  if (token !== screensLoadToken) return;
+function failScreensLoading(signal) {
+  if (signal.aborted) return;
   hideScreensLoading(false);
   const retry = $("screens-retry");
   if (retry) retry.hidden = false;
 }
 
-function updateScreensProgress(token, detail) {
-  if (token !== screensLoadToken || !detail) return;
+function updateScreensProgress(signal, detail) {
+  if (signal.aborted || !detail) return;
   const overlay = $("screens-loading");
   const bar = $("screens-loading-bar");
   const count = $("screens-loading-count");
@@ -476,8 +492,7 @@ function markFallback() {
 }
 
 function applyScreenSelection(file) {
-  if (file && screenItems.some((item) => item.file === file)) selectedFile = file;
-  if (!screenItems.some((item) => item.file === selectedFile)) selectedFile = screenItems[0]?.file || "";
+  selectedFile = screenItems.some((item) => item.file === file) ? file : screenItems[0]?.file || "";
   const selected = selectedScreen();
   $("page-name").textContent = selected?.label || "Screens";
   syncPicker();
@@ -486,7 +501,52 @@ function applyScreenSelection(file) {
   updateOpen("screens");
 }
 
+function annotationPin(parent, note, index, name) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "annotation-pin";
+  button.textContent = "i";
+  button.setAttribute("aria-label", name + " · 注释 " + (index + 1));
+  const popup = document.createElement("div");
+  popup.className = "annotation-text";
+  popup.popover = "auto";
+  popup.textContent = note.text;
+  button.popoverTargetElement = popup;
+  parent.append(button, popup);
+  return button;
+}
+
+function mountCanvasAnnotations(viewer, signal) {
+  const pins = [];
+  const items = new Map(screenItems.map(item => [item.file, item]));
+  for (const board of viewer.getArtboards()) {
+    const item = items.get(board.id);
+    for (const [index, note] of (item?.annotations || []).entries()) {
+      pins.push({
+        button: annotationPin(viewer, note, index, board.name),
+        x: board.x + board.width * note.x / 100,
+        y: board.y + ARTBOARD_LABEL_HEIGHT + board.height * note.y / 100,
+      });
+    }
+  }
+  viewer.addEventListener("view", ({ detail: { panX, panY, zoom } }) => {
+    for (const pin of pins) {
+      pin.button.style.left = panX + pin.x * zoom + "px";
+      pin.button.style.top = panY + pin.y * zoom + "px";
+    }
+  }, { signal });
+}
+
 function mountFallback() {
+  const signal = beginScreensLoading();
+  const progress = { loaded: 0, failed: 0, settled: 0, total: screenItems.length };
+  updateScreensProgress(signal, progress);
+  let paint = 0;
+  const timeout = setTimeout(() => failScreensLoading(signal), 20000);
+  signal.addEventListener("abort", () => {
+    clearTimeout(timeout);
+    cancelAnimationFrame(paint);
+  }, { once: true });
   const stage = $("stage");
   stage.classList.add("is-scroll");
   const note = document.createElement("p");
@@ -507,15 +567,46 @@ function mountFallback() {
     frame.title = item.label || item.file;
     frame.style.width = Number(item.width) + "px";
     frame.style.height = Number(item.height) + "px";
+    let settled = false;
+    function finish(status) {
+      if (settled || signal.aborted || status === "loading") return;
+      settled = true;
+      progress[status === "ready" ? "loaded" : "failed"]++;
+      progress.settled++;
+      updateScreensProgress(signal, progress);
+      if (progress.settled === progress.total) {
+        clearTimeout(timeout);
+        paint = requestAnimationFrame(() => {
+          paint = requestAnimationFrame(() => settleScreensLoading(signal));
+        });
+      }
+    }
+    frame.addEventListener("load", async () => {
+      if (!settled) finish(await frameLoadStatus(frame, signal));
+    }, { signal });
+    frame.addEventListener("error", () => finish("error"), { signal });
     frame.src = item.href;
-    card.append(titleBar, frame);
+    const preview = document.createElement("div");
+    preview.className = "annotated-frame";
+    preview.append(frame);
+    for (const [index, note] of (item.annotations || []).entries()) {
+      const pin = annotationPin(preview, note, index, title.textContent);
+      pin.style.left = note.x + "%";
+      pin.style.top = note.y + "%";
+    }
+    card.append(titleBar, preview);
     list.append(card);
   }
   stage.append(note, list);
 }
 
-function mountScreens(file) {
-  screenItems = screens();
+function resetScreensView(viewer) {
+  viewer.resetView();
+  viewer.setZoom(0.8);
+}
+
+function mountScreens(file, group) {
+  screenItems = group?.items || [];
   if (screenItems.length === 0) {
     viewMode = "screens-empty";
     $("page-name").textContent = "Screens";
@@ -528,20 +619,21 @@ function mountScreens(file) {
   if (supportsHtmlInCanvas()) {
     const viewer = document.createElement("html-canvas");
     let failed = false;
-    const token = beginScreensLoading();
+    const signal = beginScreensLoading();
     viewer.setAttribute("aria-label", "Screens");
+    viewer.setAttribute("render-mode", "cached");
     viewer.addEventListener("view", (event) => {
       $("zoom-readout").textContent = Math.round(event.detail.zoom * 100) + "%";
-    });
-    viewer.addEventListener("loadingstart", (event) => updateScreensProgress(token, event.detail));
-    viewer.addEventListener("loadingprogress", (event) => updateScreensProgress(token, event.detail));
-    viewer.addEventListener("ready", () => settleScreensLoading(token));
+    }, { signal });
+    viewer.addEventListener("loadingstart", (event) => updateScreensProgress(signal, event.detail), { signal });
+    viewer.addEventListener("loadingprogress", (event) => updateScreensProgress(signal, event.detail), { signal });
+    viewer.addEventListener("ready", () => settleScreensLoading(signal), { signal });
     viewer.addEventListener("error", (event) => {
-      if (event.detail?.reason === "timeout") failScreensLoading(token);
-    });
+      if (event.detail?.reason === "timeout") failScreensLoading(signal);
+    }, { signal });
     viewer.addEventListener("unsupported", () => {
       failed = true;
-    });
+    }, { signal });
     try {
       viewer.setArtboards(screenItems.map((item) => ({
         id: item.file,
@@ -552,10 +644,13 @@ function mountScreens(file) {
       })));
       viewer.setActions([{ id: "copy-prompt", create: screenPromptButton }]);
       viewer.select(selectedFile);
-      viewer.fitAll();
       $("stage").append(viewer);
       controller = failed ? null : viewer;
-      if (!controller) viewer.remove();
+      if (controller) {
+        mountCanvasAnnotations(viewer, signal);
+        if (screenItems.length === 1) controller.centerActualSize();
+        else controller.fitWidth();
+      } else viewer.remove();
     } catch {
       viewer.remove();
       controller = null;
@@ -563,7 +658,6 @@ function mountScreens(file) {
   }
   if (controller) viewMode = "canvas";
   else {
-    cancelScreensLoading();
     mountFallback();
     viewMode = "fallback";
   }
@@ -1092,38 +1186,47 @@ function mountPrd(route) {
   applyPrdSelection(prdSelected);
 }
 
-function mount(route) {
+function mount(route, group) {
   teardown();
-  if (route.category === "screens") mountScreens(route.file);
+  if (route.category === "screens") mountScreens(route.file, group);
   else if (route.category === "prototypes") mountPrototype();
   else if (route.category === "prd") mountPrd(route);
   else if (route.category === "components") mountComponents();
   else mountFiles(route.category);
 }
 
-function sameView(route) {
-  if (route.category === "screens") return viewMode === "canvas" || viewMode === "fallback" || viewMode === "screens-empty";
+function sameView(route, group) {
+  if (route.category === "screens") {
+    if (!group) return viewMode === "screens-empty";
+    return (viewMode === "canvas" || viewMode === "fallback") && screenItems === group.items;
+  }
   return viewMode === route.category;
 }
 
 function render() {
   const route = parseRoute();
+  const group = route.category === "screens" ? resolveScreenGroup(route) : null;
+  $("screen-sidebar").hidden = !group;
+  for (const button of $("screen-groups").children) {
+    if (button.dataset.group === group?.id) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
+  }
   const version = route.category === "prd" ? resolvePrdVersion(route) : null;
   const versionChanged = Boolean(version && version.id !== prdVersionId);
-  if (sameView(route) && !versionChanged) {
+  if (sameView(route, group) && !versionChanged) {
     if (route.category === "screens") applyScreenSelection(route.file);
     if (route.category === "prd") applyPrdSelection(route.file);
     updateChrome(route);
     return;
   }
-  mount(route);
+  mount(route, group);
   updateChrome(route);
 }
 
 const route = parseRoute();
 const head = location.hash.replace(/^#/, "").split("/")[0].toLowerCase();
 if (head !== route.category || !location.hash) {
-  writeHash(route.category, route.file);
+  writeHash(route.category, route.file, route.version, route.group);
 }
 if (parseRoute().category === "prd") {
   const opened = parseRoute();
@@ -1131,6 +1234,28 @@ if (parseRoute().category === "prd") {
   if (version && opened.version !== version.id) writeHash("prd", opened.file, version.id);
 }
 booting = false;
+
+for (const group of screenGroups) {
+  const button = $("screen-group-option").content.firstElementChild.cloneNode(true);
+  button.dataset.group = group.id;
+  button.title = group.label;
+  button.querySelector(".group-name").textContent = group.label;
+  button.querySelector(".group-count").textContent = group.items.length;
+  button.addEventListener("click", () => {
+    if (button.hasAttribute("aria-current")) return;
+    writeHash("screens", "", "", group.id);
+    render();
+  });
+  $("screen-groups").append(button);
+}
+$("group-toggle").addEventListener("click", () => {
+  const list = $("screen-groups");
+  const toggle = $("group-toggle");
+  list.hidden = !list.hidden;
+  toggle.setAttribute("aria-expanded", String(!list.hidden));
+  toggle.title = list.hidden ? "Expand Page Groups" : "Collapse Page Groups";
+  toggle.setAttribute("aria-label", toggle.title);
+});
 
 for (const button of document.querySelectorAll(".viewer-tabs .tab")) {
   button.addEventListener("click", () => {
@@ -1168,7 +1293,9 @@ $("fit").addEventListener("click", () => controller?.fitAll());
 $("screen-copy-url").addEventListener("click", () => {
   copyFrom($("screen-copy-url"), () => screenShare(selectedScreen()), "Copy URL", "share-status");
 });
-$("reset").addEventListener("click", () => controller?.resetView());
+$("reset").addEventListener("click", () => {
+  if (controller) resetScreensView(controller);
+});
 $("open-toolbar").addEventListener("click", () => {
   const href = $("open-toolbar").dataset.href || "";
   if (!isDrawableHref(href)) return;

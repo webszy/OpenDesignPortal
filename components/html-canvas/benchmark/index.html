@@ -1,0 +1,82 @@
+<!doctype html><meta charset="utf-8"><title>Artboard benchmark</title>
+<style>body{margin:0;font:14px system-ui}#stage{position:relative;width:min(1200px,100vw);height:465px;overflow:hidden}form,output{display:block;padding:12px}button,select{font:inherit}output{white-space:pre-wrap}</style>
+<div id="stage"></div><form><label>Artboards <select name="count"><option>12<option>20<option>50<option>100<option>200</select></label> <button>Load</button> <button type="button" id="fit">Fit All</button> <button type="button" id="refresh">Update first board</button> <button type="button" id="inspect">Show metrics</button> <button type="button" id="destroy">Destroy</button> <button type="button" id="verify">Verify snapshot pixels</button></form><output></output>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const impl = ['baseline','phase2'].includes(params.get('impl')) ? params.get('impl') : 'current';
+const {createHtmlCanvas} = await import(`./${impl}/index.js`);
+const count = [1,5,12,20,50,100,200].includes(Number(params.get('count'))) ? Number(params.get('count')) : 12;
+const stage = document.querySelector('#stage');
+const counters = {drawImage:0,drawElementImage:0,mounts:0};
+for (const key of ['drawImage','drawElementImage']) {
+  const original = CanvasRenderingContext2D.prototype[key];
+  if (original) CanvasRenderingContext2D.prototype[key] = function(...args) { counters[key]++; return original.apply(this,args); };
+}
+const create = document.createElement.bind(document);
+document.createElement = function(name, ...args) { if(name==='iframe') counters.mounts++; return create(name,...args); };
+const boards = Array.from({length:count}, (_,i)=>({id:String(i),name:`Board ${i+1}`,src:`fixtures/board-${i}.html`,width:260,height:340,x:(i%4)*300,y:Math.floor(i/4)*438}));
+let view, readyMs, loadBegin, viewer, ready, error, version=0, sampleFrame=0, intervals=[], begin=0, last=0;
+function load(budget, initialZoom) {
+  viewer?.destroy(); ready=false; error=''; loadBegin=performance.now();
+  viewer=createHtmlCanvas(stage,boards,{mode:'cached',cacheBytes:budget,onViewChange:v=>view=v,onReady:()=>{ready=true;readyMs=performance.now()-loadBegin},onError:e=>error=e.reason});
+  if(!viewer) throw Error('Native HTML-in-Canvas is unavailable');
+  viewer.resetView();
+  if (initialZoom) viewer.setZoom(initialZoom);
+}
+function update() { boards[0].version=++version; viewer.setArtboards(boards); }
+function stats() { return {...viewer?.getStats?.(), ...counters, activeIframes:stage.querySelectorAll('iframe').length, ready, readyMs, view, error}; }
+function start() {
+  intervals=[]; begin=performance.now(); last=0;
+  function frame(t) { if(last && t>last) intervals.push(t-last); last=t; sampleFrame=requestAnimationFrame(frame); }
+  sampleFrame=requestAnimationFrame(frame);
+}
+function end() {
+  cancelAnimationFrame(sampleFrame);
+  const sorted=intervals.slice().sort((a,b)=>a-b);
+  return {ms:performance.now()-begin,frames:intervals.length,fps:intervals.length?1000*intervals.length/intervals.reduce((a,b)=>a+b,0):null,p50:sorted[Math.ceil(sorted.length*.5)-1]??null,p99:sorted[Math.ceil(sorted.length*.99)-1]??null,p95:sorted[Math.ceil(sorted.length*.95)-1]??null,maxFrameMs:sorted.at(-1)??null,over33ms:intervals.filter(n=>n>33.34).length};
+}
+const inspect=()=>document.querySelector('output').textContent=JSON.stringify(stats(),null,2);
+async function settle() {
+  const deadline = performance.now()+20000;
+  let stable = 0;
+  let previous;
+  do {
+    await new Promise(requestAnimationFrame);
+    const state = stats();
+    // A downsample can start and finish between rAF polls. Observe completed work as well.
+    const signature = [state.mounts,state.captures,state.entries,state.upgrades,state.downgrades,state.evictions,state.bytes,state.drawImage].join('/');
+    const busy = state.pending || state.interacting || state.qualityJobs ||
+      (params.has('acceptance') && (state.activeIframes || state.reservedBytes || signature!==previous));
+    stable = busy ? 0 : stable+1;
+    previous = signature;
+    if (performance.now()>deadline) throw Error('Cache did not settle: '+JSON.stringify(state));
+  } while (stable < (params.has('acceptance') ? 5 : 3));
+}
+window.bench={get panBy(){return viewer?.panBy;},load,update,stats,start,end,settle,reset:()=>viewer.resetView(),zoom:z=>viewer.setZoom(z),destroy:()=>viewer.destroy(),fit:()=>viewer.fitAll()};
+if(params.has('acceptance')) {
+  const {installAcceptance} = await import('./acceptance.js');
+  window.acceptance = installAcceptance(stage,boards,bench,()=>viewer);
+}
+document.querySelector('select').value=String(count);
+for(const [id,fn] of Object.entries({inspect,refresh:update,destroy:bench.destroy,fit:bench.fit})) document.getElementById(id).onclick=()=>{fn();inspect()};
+document.getElementById('verify').onclick = async event => {
+  event.target.disabled = true;
+  try {
+    const {verifySnapshots, verifyLOD, verifyBudget} = await import('./verify.js');
+    document.querySelector('output').textContent = [await verifySnapshots(), JSON.stringify(await verifyLOD(),null,2),JSON.stringify(await verifyBudget(),null,2)].join('\n');
+  } catch (error) {
+    document.querySelector('output').textContent = error.message;
+  } finally {
+    document.getElementById('verify').disabled = false;
+  }
+};
+if(params.has('review')) {
+  const {observe} = await import('./review.js');
+  window.review = observe(stage,bench,boards);
+}
+if(params.has('lod')) {
+  const {installLODProbe} = await import('./lod.js');
+  window.lod = installLODProbe(bench, stage, boards);
+}
+if(!params.has('manualStart')) { load();inspect(); }
+</script>

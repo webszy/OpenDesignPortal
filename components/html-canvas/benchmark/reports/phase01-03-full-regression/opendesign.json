@@ -1,0 +1,12 @@
+{
+  "id": "ad35b17e-54bc-42ac-a1cd-147c57246453",
+  "cli": "0.27.4",
+  "binding": "FAIL",
+  "error": "OpenDesign project 失败：{\"error\":{\"code\":\"PROJECT_NOT_FOUND\",\"message\":\"not found\",\"data\":{}}}",
+  "directoryBinding": "6f0d5e5b-7467-4ea3-98ea-fc977c889512",
+  "export": {
+    "file": "preview/screens/home.html",
+    "bytes": 269685,
+    "html": true
+  }
+}

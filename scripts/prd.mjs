@@ -1,7 +1,7 @@
 import { copyFile, lstat, mkdir, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { isPrdAsset, isPrdDocument, isPrdPage, isPrdVersionDir } from "./catalog.mjs";
-import { hasReferences, references } from "./preview-files.mjs";
+import { designSpecName, hasReferences, references } from "./preview-files.mjs";
 
 export function isPrdSource(rel) {
   return rel === "prd" || (typeof rel === "string" && rel.startsWith("prd/"));
@@ -22,6 +22,7 @@ async function walkPrd(root, current, found) {
       continue;
     }
     if (!entry.isFile()) throw new Error(`PRD 目录含有特殊文件：${full}`);
+    if (entry.name.toLowerCase() === designSpecName) continue;
     const rel = posix(path.relative(root, full));
     const info = await stat(full);
     found.push({ rel, size: info.size, source: full });

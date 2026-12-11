@@ -89,14 +89,15 @@ test("prd versions stay separate and do not invent missing metadata", async () =
     await mkdir(path.join(app, "prd", "v1.10", "attachments"), { recursive: true });
     await mkdir(path.join(app, "prd", "specs"), { recursive: true });
     const oldHtml = "<!doctype html><link rel=\"stylesheet\" href=\"styles.css\"><p>v1.9</p>";
-    const newHtml = "<!doctype html><link rel=\"stylesheet\" href=\"styles.css\"><p>v1.10</p>";
+    const newHtml = "<!doctype html><link rel=\"stylesheet\" href=\"styles.css\"><p>v1.10</p><a href=\"attachments/DeSiGn.Md\">Design</a>";
     await writeFile(path.join(app, "prd", "index.html"), "<!doctype html><p>legacy</p>");
     await writeFile(path.join(app, "prd", "specs", "brief.docx"), Buffer.from([1, 2]));
     await writeFile(path.join(app, "prd", "v1.9", "index.html"), oldHtml);
     await writeFile(path.join(app, "prd", "v1.9", "styles.css"), "h1{color:red}");
     await writeFile(path.join(app, "prd", "v1.10", "index.html"), newHtml);
     await writeFile(path.join(app, "prd", "v1.10", "styles.css"), "h1{color:blue}");
-    await writeFile(path.join(app, "prd", "v1.10", "attachments", "notes.txt"), "notes");
+    await writeFile(path.join(app, "prd", "v1.10", "attachments", "DeSiGn.Md"), "internal design spec");
+    await writeFile(path.join(app, "prd", "v1.10", "attachments", "design-notes.md"), "release notes");
     await writeFile(path.join(app, "prd", "v1.10", "version.json"), JSON.stringify({
       version: "1.10",
       date: "2026-04-02",
@@ -118,8 +119,10 @@ test("prd versions stay separate and do not invent missing metadata", async () =
     assert.equal(versions[2].date, "");
     assert.equal(versions[2].changelog, "");
     assert.equal(pickPrdEntry(entries, versions), "prd/v1.10/index.html");
-    assert.deepEqual(entries.filter((item) => item.version === "v1.10").map((item) => item.filename).sort(), ["index.html", "notes.txt"]);
+    assert.deepEqual(entries.filter((item) => item.version === "v1.10").map((item) => item.filename).sort(), ["design-notes.md", "index.html"]);
     await copyPrdFiles(files, destination);
+    await assert.rejects(readFile(path.join(destination, "prd", "v1.10", "attachments", "DeSiGn.Md")), { code: "ENOENT" });
+    assert.equal(await readFile(path.join(destination, "prd", "v1.10", "attachments", "design-notes.md"), "utf8"), "release notes");
     assert.equal(await readFile(path.join(destination, "prd", "v1.9", "index.html"), "utf8"), oldHtml);
     assert.equal(await readFile(path.join(destination, "prd", "v1.10", "index.html"), "utf8"), newHtml);
     assert.equal(await readFile(path.join(destination, "prd", "v1.9", "styles.css"), "utf8"), "h1{color:red}");
@@ -146,11 +149,11 @@ test("a password is required before a prd file can be downloaded", async () => {
     },
     LOGIN_LIMIT: { async limit() { return { success: true }; } },
   };
-  const url = "https://portal.example/walk-earn/prd/specs/overview.md";
+  const url = "https://design.zmobi.work/walk-earn/prd/specs/overview.md";
   const blocked = await handleRequest(new Request(url), env);
   assert.equal(blocked.status, 401);
-  const blockedHtml = await handleRequest(new Request("https://portal.example/walk-earn/prd/index.html"), env);
-  const blockedCss = await handleRequest(new Request("https://portal.example/walk-earn/prd/styles.css"), env);
+  const blockedHtml = await handleRequest(new Request("https://design.zmobi.work/walk-earn/prd/index.html"), env);
+  const blockedCss = await handleRequest(new Request("https://design.zmobi.work/walk-earn/prd/styles.css"), env);
   assert.equal(blockedHtml.status, 401);
   assert.equal(blockedCss.status, 401);
   assert.equal(calls.length, 0);
@@ -162,8 +165,8 @@ test("a password is required before a prd file can be downloaded", async () => {
   assert.equal(allowed.status, 200);
   assert.equal(await allowed.text(), "prd-bytes");
   assert.match(allowed.headers.get("content-disposition"), /attachment; filename="overview.md"/);
-  const html = await handleRequest(new Request("https://portal.example/walk-earn/prd/index.html", { headers: { cookie: sessionCookie(token) } }), env);
-  const css = await handleRequest(new Request("https://portal.example/walk-earn/prd/styles.css", { headers: { cookie: sessionCookie(token) } }), env);
+  const html = await handleRequest(new Request("https://design.zmobi.work/walk-earn/prd/index.html", { headers: { cookie: sessionCookie(token) } }), env);
+  const css = await handleRequest(new Request("https://design.zmobi.work/walk-earn/prd/styles.css", { headers: { cookie: sessionCookie(token) } }), env);
   assert.equal(html.status, 200);
   assert.equal(await html.text(), "prd-bytes");
   assert.equal(html.headers.get("content-disposition"), null);
@@ -175,7 +178,7 @@ test("a password is required before a prd file can be downloaded", async () => {
     "/walk-earn/prd/styles.css",
   ]);
 
-  const screen = await handleRequest(new Request("https://portal.example/walk-earn/screens/home.html", {
+  const screen = await handleRequest(new Request("https://design.zmobi.work/walk-earn/screens/home.html", {
     headers: { cookie: sessionCookie(token) },
   }), env);
   assert.equal(screen.headers.get("content-disposition"), null);

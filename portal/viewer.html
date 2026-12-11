@@ -69,7 +69,22 @@
           <div id="prd-version-menu" class="prd-version-menu" role="listbox" aria-label="PRD 版本" hidden></div>
         </div>
       </div>
-      <div id="stage" class="stage" role="tabpanel"></div>
+      <div class="viewer-workspace">
+        <aside id="screen-sidebar" class="screen-sidebar" aria-label="Page Groups" hidden>
+          <button type="button" id="group-toggle" aria-controls="screen-groups" aria-expanded="true" aria-label="Collapse Page Groups" title="Collapse Page Groups">
+            <span>Page Groups</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 4-4 4 4 4"/></svg>
+          </button>
+          <nav id="screen-groups" aria-label="Page Groups"></nav>
+          <template id="screen-group-option">
+            <button type="button" class="screen-group">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4a1 1 0 0 1 1-1h3l1.5 2H13a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z"/></svg>
+              <span class="group-name"></span><span class="group-count"></span>
+            </button>
+          </template>
+        </aside>
+        <div id="stage" class="stage" role="tabpanel"></div>
+      </div>
     </main>
   </div>
   <dialog id="prompt-dialog" class="prompt-dialog" aria-labelledby="prompt-title">

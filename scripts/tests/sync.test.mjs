@@ -128,11 +128,17 @@ test("registration, complete binary reads, atomic multi-App sync and publish fai
   await put("alpha/prd/v1.0/attachments/spec.pdf", "%PDF-fixture");
   await put("alpha/prd/v1.0/styles.css", "body{}");
   await put("alpha/preview/assets/unused.json", "{}");
+  const previewSpecs = ["assets/DESIGN.md", "components/design.md", "marketing/ads/Design.MD"];
+  for (const file of previewSpecs) await put("alpha/preview/" + file, "internal design spec");
   run("build", [], true, {OPEN_DESIGN_CLI:"/absent-od"});
   const portal = await readFile(path.join(repo, "dist/index.html"), "utf8");
   assert.ok(portal.includes('"href":"alpha/"'));
   await assert.rejects(readFile(path.join(repo, "dist/projects/alpha/index.html")), { code: "ENOENT" });
   const workbench = await readFile(path.join(repo, "dist/alpha/index.html"), "utf8");
+  for (const file of previewSpecs) {
+    await assert.rejects(readFile(path.join(repo, "dist/alpha", file)), { code: "ENOENT" });
+    assert.ok(!workbench.includes(file), file);
+  }
   for (const href of ["screens/one.html", "synced/screens/one.html", "synced/remote/page.html"]) assert.ok(workbench.includes('"href":"' + href + '"'));
   const share = await readJson(path.join(repo, "worker/.generated/share-files.json"));
   assert.ok(share.screens.includes("/beta/synced/nested/second.html"));

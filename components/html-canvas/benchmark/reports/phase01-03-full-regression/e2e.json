@@ -1,0 +1,855 @@
+{
+  "browser": "158.0.8127.108",
+  "tests": [
+    {
+      "id": "native-d1",
+      "phase": "02",
+      "expected": "Native paint, actual pixels and drawable identities",
+      "source": "tests/e2e.js#native",
+      "status": "PASS",
+      "actual": {
+        "rgba": [
+          35,
+          73,
+          99,
+          255
+        ],
+        "paint": 2,
+        "drawElementImage": 1,
+        "drawImage": 2,
+        "captureElementImage": 1,
+        "changed": [
+          {
+            "src": "fixtures/board-0.html",
+            "owner": true
+          },
+          {
+            "src": "fixtures/board-0.html",
+            "owner": true
+          }
+        ],
+        "bitmap": "createImageBitmap(canvas)",
+        "mode": "cached",
+        "api": {
+          "requestPaint": "function",
+          "captureElementImage": "function"
+        },
+        "offscreen": "function",
+        "elementImage": "function"
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "layout-d1",
+      "phase": "01",
+      "expected": "Stable mixed-height four-column grid",
+      "source": "tests/e2e.js#layout",
+      "status": "PASS",
+      "actual": {
+        "coords": "[[0,0,260,340],[324,0,260,390],[648,0,260,340],[972,0,260,340],[0,488,260,340],[324,488,260,340],[648,488,260,340],[972,488,260,340],[0,926,260,340],[324,926,260,340],[648,926,260,340],[972,926,260,340]]"
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "defaultColumns-d1",
+      "phase": "01",
+      "expected": "Default public renderer uses four columns",
+      "source": "tests/e2e.js#defaultColumns",
+      "status": "PASS",
+      "actual": "Assertions passed",
+      "pageErrors": []
+    },
+    {
+      "id": "columns-d1",
+      "phase": "01",
+      "expected": "Controller honors configured column count",
+      "source": "tests/e2e.js#columns",
+      "status": "PASS",
+      "actual": "Assertions passed",
+      "pageErrors": []
+    },
+    {
+      "id": "overscan-d1",
+      "phase": "01",
+      "expected": "Controller honors zero overscan",
+      "source": "tests/e2e.js#overscan",
+      "status": "PASS",
+      "actual": "Assertions passed",
+      "pageErrors": []
+    },
+    {
+      "id": "fitWidth-d1",
+      "phase": "01",
+      "expected": "Public Fit Width action",
+      "source": "tests/e2e.js#fitWidth",
+      "status": "PASS",
+      "actual": "Assertions passed",
+      "pageErrors": []
+    },
+    {
+      "id": "liveFit-d1",
+      "phase": "01",
+      "expected": "Fit All bounds live HTML population",
+      "source": "tests/e2e.js#liveFit",
+      "status": "PASS",
+      "actual": "Assertions passed",
+      "pageErrors": []
+    },
+    {
+      "id": "revisit-d1",
+      "phase": "02",
+      "expected": "Cached re-entry adds no HTML mount",
+      "source": "tests/e2e.js#revisit",
+      "status": "PASS",
+      "actual": {
+        "initialMisses": 4,
+        "returnHits": 4,
+        "newMounts": 0
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "dirty-d1",
+      "phase": "02",
+      "expected": "Camera and overlays preserve content, selective single and multiple refresh",
+      "source": "tests/e2e.js#dirty",
+      "status": "PASS",
+      "actual": {
+        "overlayCaptures": 0,
+        "dirty": [
+          "fixtures/board-0.html",
+          "fixtures/board-2.html",
+          "fixtures/board-1.html"
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "sourceSize-d1",
+      "phase": "02",
+      "expected": "Source and size invalidate, fixed footer, font and responsive layout",
+      "source": "tests/e2e.js#sourceSize",
+      "status": "PASS",
+      "actual": [
+        {
+          "src": "fixtures/board-0.html",
+          "width": 260,
+          "height": 340,
+          "font": true,
+          "fontFaces": 0,
+          "broken": false
+        },
+        {
+          "src": "fixtures/complex.html",
+          "width": 260,
+          "height": 340,
+          "font": true,
+          "fontFaces": 1,
+          "broken": false
+        },
+        {
+          "src": "fixtures/complex.html",
+          "width": 390,
+          "height": 340,
+          "font": true,
+          "fontFaces": 1,
+          "broken": false
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "id": "animation-d1",
+      "phase": "02",
+      "expected": "Frozen cached animation and changing native live output",
+      "source": "tests/e2e.js#animation",
+      "status": "PASS",
+      "actual": {
+        "cachedGenerations": 2,
+        "liveDelta": 10,
+        "paint": 12
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "priority-d1",
+      "phase": "03",
+      "expected": "Visible first, focus upgrade, overscan and concurrency one",
+      "source": "tests/e2e.js#priority",
+      "status": "PASS",
+      "actual": {
+        "focusOrder": [
+          "fixtures/board-2.html",
+          "fixtures/board-0.html",
+          "fixtures/board-1.html",
+          "fixtures/board-3.html"
+        ],
+        "coldOrder": [
+          "fixtures/board-0.html",
+          "fixtures/board-1.html",
+          "fixtures/board-2.html",
+          "fixtures/board-3.html",
+          "fixtures/board-4.html",
+          "fixtures/board-5.html",
+          "fixtures/board-6.html",
+          "fixtures/board-7.html"
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "race-d1",
+      "phase": "01–03",
+      "expected": "100 scroll/zoom/data updates, immutable coordinates and cleanup",
+      "source": "tests/e2e.js#race",
+      "status": "PASS",
+      "actual": {
+        "scrolls": 100,
+        "zooms": 100,
+        "sets": 100,
+        "mounts": 92,
+        "peak": 2
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "switchSource-d1",
+      "phase": "02",
+      "expected": "Cancel inflight HTML during data replacement",
+      "source": "tests/e2e.js#switchSource",
+      "status": "PASS",
+      "actual": [
+        "fixtures/board-0.html"
+      ],
+      "pageErrors": []
+    },
+    {
+      "id": "errorPages-d1",
+      "phase": "02",
+      "expected": "404 document versus failed embedded resource",
+      "source": "tests/e2e.js#errorPages",
+      "status": "PASS",
+      "actual": {
+        "status": [
+          "error",
+          "ready"
+        ],
+        "events": [
+          [
+            "status",
+            {
+              "id": "0",
+              "name": "Board 0",
+              "src": "fixtures/missing.html",
+              "width": 260,
+              "height": 340,
+              "x": 0,
+              "y": 0,
+              "status": "error",
+              "resourceState": "error"
+            }
+          ],
+          [
+            "status",
+            {
+              "id": "1",
+              "name": "Board 1",
+              "src": "fixtures/broken.html",
+              "width": 260,
+              "height": 340,
+              "x": 324,
+              "y": 0,
+              "status": "ready",
+              "resourceState": "cached"
+            }
+          ],
+          [
+            "ready",
+            {
+              "total": 2,
+              "loaded": 1,
+              "failed": 1,
+              "settled": 2,
+              "indeterminate": false
+            }
+          ]
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "timeout-d1",
+      "phase": "02",
+      "expected": "Real 22-second delayed HTTP crosses component timeout",
+      "source": "tests/e2e.js#timeout",
+      "status": "PASS",
+      "actual": [
+        [
+          "status",
+          {
+            "id": "0",
+            "name": "Board 0",
+            "src": "fixtures/timeout.html",
+            "width": 260,
+            "height": 340,
+            "x": 0,
+            "y": 0,
+            "status": "error",
+            "resourceState": "error"
+          }
+        ],
+        [
+          "ready",
+          {
+            "total": 1,
+            "loaded": 0,
+            "failed": 1,
+            "settled": 1,
+            "indeterminate": false
+          }
+        ]
+      ],
+      "pageErrors": []
+    },
+    {
+      "id": "tiny-d1",
+      "phase": "03",
+      "expected": "Insufficient byte budget terminates loading",
+      "source": "tests/e2e.js#tiny",
+      "status": "PASS",
+      "actual": {
+        "mounts": 0,
+        "peakIframes": 0,
+        "hits": 0,
+        "misses": 4,
+        "captures": 0,
+        "captureMs": 0,
+        "prepareMs": 0,
+        "drawImage": 0,
+        "drawElementImage": 0,
+        "fallbacks": 0,
+        "upgrades": 0,
+        "downgrades": 0,
+        "mode": "cached",
+        "activeIframes": 0,
+        "entries": 0,
+        "resolutions": {},
+        "pixels": 0,
+        "reservedBytes": 0,
+        "peakAccountedBytes": 0,
+        "interacting": false,
+        "qualityJobs": 0,
+        "bytes": 0,
+        "budget": 1,
+        "evictions": 0,
+        "pending": 0,
+        "visible": 4,
+        "overscan": 4,
+        "scrollTop": 0
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "zero-d1",
+      "phase": "01",
+      "expected": "Recover from zero-sized container",
+      "source": "tests/e2e.js#zero",
+      "status": "PASS",
+      "actual": {
+        "before": 0,
+        "after": 5
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "fallback-d1",
+      "phase": "02",
+      "expected": "Partial and absent native API are distinguished",
+      "source": "tests/e2e.js#fallback",
+      "status": "PASS",
+      "actual": {
+        "partial": "live",
+        "base": "unsupported"
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "rejected-d1",
+      "phase": "02",
+      "expected": "Rejected bitmap creation uses live rendering",
+      "source": "tests/e2e.js#rejected",
+      "status": "PASS",
+      "actual": {
+        "mounts": 2,
+        "peakIframes": 1,
+        "hits": 0,
+        "misses": 1,
+        "captures": 0,
+        "captureMs": 0,
+        "prepareMs": 0,
+        "drawImage": 0,
+        "drawElementImage": 4,
+        "fallbacks": 1,
+        "upgrades": 0,
+        "downgrades": 0,
+        "mode": "live",
+        "activeIframes": 1,
+        "entries": 0,
+        "resolutions": {},
+        "pixels": 0,
+        "reservedBytes": 0,
+        "peakAccountedBytes": 707200,
+        "interacting": false,
+        "qualityJobs": 0,
+        "bytes": 0,
+        "budget": 67108864,
+        "evictions": 0,
+        "pending": 0,
+        "visible": 1,
+        "overscan": 0,
+        "scrollTop": 0
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "project-d1",
+      "phase": "02",
+      "expected": "Fresh project instance with overlapping IDs",
+      "source": "tests/e2e.js#project",
+      "status": "PASS",
+      "actual": {
+        "first": [
+          18,
+          69,
+          120,
+          255
+        ],
+        "second": [
+          152,
+          50,
+          20,
+          255
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "relativeProject-d1",
+      "phase": "02",
+      "expected": "Same controller changing project base with identical relative source",
+      "source": "tests/e2e.js#relativeProject",
+      "status": "PASS",
+      "actual": {
+        "first": [
+          18,
+          69,
+          120,
+          255
+        ],
+        "second": [
+          152,
+          50,
+          20,
+          255
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "eviction-d1",
+      "phase": "02–03",
+      "expected": "Recover evicted HTML and never draw closed image",
+      "source": "tests/e2e.js#eviction",
+      "status": "PASS",
+      "actual": {
+        "evictions": 13,
+        "peakBytes": 1082900,
+        "returnMounts": 2
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "resources-d1",
+      "phase": "01–03",
+      "expected": "Eight mount/destroy cycles release listeners, observers, timers and bitmaps",
+      "source": "tests/e2e.js#resources",
+      "status": "PASS",
+      "actual": {
+        "rootListeners": 0,
+        "timers": 0,
+        "intervals": 0,
+        "observers": 0,
+        "liveBitmaps": 0,
+        "iframes": 0,
+        "closedDraws": 0
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "snapshot-d1",
+      "phase": "02",
+      "expected": "Full board, refresh, late close and live fallback",
+      "source": "tests/e2e.js#snapshot",
+      "status": "PASS",
+      "actual": "Passed at DPR 1: full bitmap after detaching, refresh, late cancellation and live fallback.",
+      "pageErrors": []
+    },
+    {
+      "id": "snapshot-d2",
+      "phase": "02",
+      "expected": "Full board, refresh, late close and live fallback",
+      "source": "tests/e2e.js#snapshot",
+      "status": "PASS",
+      "actual": "Passed at DPR 2: full bitmap after detaching, refresh, late cancellation and live fallback.",
+      "pageErrors": []
+    },
+    {
+      "id": "progressive-d1",
+      "phase": "03",
+      "expected": "True high detail, hysteresis, uninterrupted swap and version race",
+      "source": "tests/e2e.js#progressive",
+      "status": "PASS",
+      "actual": {
+        "dpr": 1,
+        "sizes": [
+          [
+            98,
+            211
+          ],
+          [
+            195,
+            422
+          ],
+          [
+            390,
+            844
+          ],
+          [
+            780,
+            1688
+          ]
+        ],
+        "detail": {
+          "text": [
+            3.3,
+            16.3
+          ],
+          "svg": [
+            0,
+            125.8
+          ],
+          "raster": [
+            0,
+            125.8
+          ]
+        },
+        "peakAccountedBytes": 11849760,
+        "mountsDuringOscillation": 0
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "progressive-d2",
+      "phase": "03",
+      "expected": "True high detail, hysteresis, uninterrupted swap and version race",
+      "source": "tests/e2e.js#progressive",
+      "status": "PASS",
+      "actual": {
+        "dpr": 2,
+        "sizes": [
+          [
+            98,
+            211
+          ],
+          [
+            195,
+            422
+          ],
+          [
+            390,
+            844
+          ],
+          [
+            780,
+            1688
+          ]
+        ],
+        "detail": {
+          "text": [
+            3.3,
+            16.3
+          ],
+          "svg": [
+            0,
+            125.8
+          ],
+          "raster": [
+            0,
+            125.8
+          ]
+        },
+        "peakAccountedBytes": 11849760,
+        "mountsDuringOscillation": 0
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "pressure-d1",
+      "phase": "03",
+      "expected": "100-board Fit All and bounded scratch allocation",
+      "source": "tests/e2e.js#pressure",
+      "status": "PASS",
+      "actual": {
+        "dpr": 1,
+        "fitPixels": 552500,
+        "peakAccountedBytes": 4176900,
+        "peakIframes": 2,
+        "upgrades": 32,
+        "downgrades": 29,
+        "evictions": 7
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "grid-d1",
+      "phase": "03",
+      "expected": "Eight zooms have exact physical bitmap dimensions",
+      "source": "tests/e2e.js#grid",
+      "status": "PASS",
+      "actual": [
+        [
+          0.1,
+          98,
+          211
+        ],
+        [
+          0.25,
+          98,
+          211
+        ],
+        [
+          0.5,
+          195,
+          422
+        ],
+        [
+          0.75,
+          390,
+          844
+        ],
+        [
+          1,
+          390,
+          844
+        ],
+        [
+          1.5,
+          780,
+          1688
+        ],
+        [
+          2,
+          780,
+          1688
+        ],
+        [
+          3,
+          780,
+          1688
+        ]
+      ],
+      "pageErrors": []
+    },
+    {
+      "id": "grid-d2",
+      "phase": "03",
+      "expected": "Eight zooms have exact physical bitmap dimensions",
+      "source": "tests/e2e.js#grid",
+      "status": "PASS",
+      "actual": [
+        [
+          0.1,
+          98,
+          211
+        ],
+        [
+          0.25,
+          195,
+          422
+        ],
+        [
+          0.5,
+          390,
+          844
+        ],
+        [
+          0.75,
+          780,
+          1688
+        ],
+        [
+          1,
+          780,
+          1688
+        ],
+        [
+          1.5,
+          780,
+          1688
+        ],
+        [
+          2,
+          780,
+          1688
+        ],
+        [
+          3,
+          780,
+          1688
+        ]
+      ],
+      "pageErrors": []
+    },
+    {
+      "id": "grid-d3",
+      "phase": "03",
+      "expected": "Eight zooms have exact physical bitmap dimensions",
+      "source": "tests/e2e.js#grid",
+      "status": "PASS",
+      "actual": [
+        [
+          0.1,
+          195,
+          422
+        ],
+        [
+          0.25,
+          390,
+          844
+        ],
+        [
+          0.5,
+          780,
+          1688
+        ],
+        [
+          0.75,
+          780,
+          1688
+        ],
+        [
+          1,
+          780,
+          1688
+        ],
+        [
+          1.5,
+          780,
+          1688
+        ],
+        [
+          2,
+          780,
+          1688
+        ],
+        [
+          3,
+          780,
+          1688
+        ]
+      ],
+      "pageErrors": []
+    },
+    {
+      "id": "screenshot-d1",
+      "phase": "02",
+      "expected": "Main canvas versus direct design screenshot at original size",
+      "source": "tests/e2e.js#screenshot",
+      "status": "PASS",
+      "actual": {
+        "mae": 0,
+        "fractionOver12": 0
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "liveRange-d1",
+      "phase": "01",
+      "expected": "Middle drag unloads row one and mounts row two",
+      "source": "tests/e2e.js#liveRange",
+      "status": "PASS",
+      "actual": {
+        "released": 4,
+        "mounted": [
+          "fixtures/board-4.html",
+          "fixtures/board-5.html",
+          "fixtures/board-6.html",
+          "fixtures/board-7.html"
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "retry-d1",
+      "phase": "02",
+      "expected": "Retry the same source and version after HTTP recovery",
+      "source": "tests/e2e.js#retry",
+      "status": "PASS",
+      "actual": {
+        "requests": 2,
+        "bitmapCount": 1
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "dprChange-d1",
+      "phase": "03",
+      "expected": "DPR transition updates backing store, bitmap and pixels (camera redraw false)",
+      "source": "tests/e2e.js#dprChange",
+      "status": "PASS",
+      "actual": {
+        "before": [
+          1200,
+          260
+        ],
+        "after": [
+          2,
+          2400,
+          520,
+          [
+            35,
+            73,
+            99,
+            255
+          ]
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "dprRedraw-d1",
+      "phase": "03",
+      "expected": "DPR transition updates backing store, bitmap and pixels (camera redraw true)",
+      "source": "tests/e2e.js#dprRedraw",
+      "status": "PASS",
+      "actual": {
+        "before": [
+          1200,
+          260
+        ],
+        "after": [
+          2,
+          2400,
+          520,
+          [
+            35,
+            73,
+            99,
+            255
+          ]
+        ]
+      },
+      "pageErrors": []
+    }
+  ]
+}

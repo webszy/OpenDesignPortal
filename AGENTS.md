@@ -1,5 +1,7 @@
 # OpenDesignPortal
 
+本仓库的项目名称是 openDesignPortal。不要因为同步其他仓库、参考实现、部署配置或其他原因覆盖、替换或改写这个名称。
+
 本文件是公司级 AI Agent 规范。进入某个 App 后，还要阅读该 App 的 `AGENTS.md` 和 `DESIGN.md`。公司级约束始终有效。产品与视觉决策以该 App 的 `DESIGN.md` 为准。
 
 ## 开始修改之前

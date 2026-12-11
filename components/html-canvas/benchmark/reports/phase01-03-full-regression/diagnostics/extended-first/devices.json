@@ -1,0 +1,458 @@
+{
+  "browser": "158.0.8127.108",
+  "headed": false,
+  "tests": [
+    {
+      "id": "devices-d1",
+      "dpr": 1,
+      "expected": "Non-overlapping phone, tablet, desktop and large ad; real iframe sizes and complete detached footer pixels",
+      "actual": {
+        "captures": [
+          {
+            "src": "fixtures/board-1.html",
+            "width": 768,
+            "height": 1024
+          },
+          {
+            "src": "fixtures/board-0.html",
+            "width": 390,
+            "height": 844
+          },
+          {
+            "src": "fixtures/board-3.html",
+            "width": 2160,
+            "height": 3840
+          },
+          {
+            "src": "fixtures/board-2.html",
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "src": "fixtures/board-4.html",
+            "width": 320,
+            "height": 844
+          }
+        ],
+        "samples": [
+          {
+            "width": 192,
+            "height": 256,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 98,
+            "height": 211,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 540,
+            "height": 960,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 360,
+            "height": 225,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 80,
+            "height": 211,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          }
+        ],
+        "layout": "[[0,0,390,844],[454,0,768,1024],[1286,0,1440,900],[2790,0,2160,3840],[0,3938,320,844]]",
+        "zoom": 0.07005437055625262
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "devices-d2",
+      "dpr": 2,
+      "expected": "Non-overlapping phone, tablet, desktop and large ad; real iframe sizes and complete detached footer pixels",
+      "actual": {
+        "captures": [
+          {
+            "src": "fixtures/board-1.html",
+            "width": 768,
+            "height": 1024
+          },
+          {
+            "src": "fixtures/board-0.html",
+            "width": 390,
+            "height": 844
+          },
+          {
+            "src": "fixtures/board-3.html",
+            "width": 2160,
+            "height": 3840
+          },
+          {
+            "src": "fixtures/board-2.html",
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "src": "fixtures/board-4.html",
+            "width": 320,
+            "height": 844
+          }
+        ],
+        "samples": [
+          {
+            "width": 192,
+            "height": 256,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 98,
+            "height": 211,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 540,
+            "height": 960,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 360,
+            "height": 225,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 80,
+            "height": 211,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          }
+        ],
+        "layout": "[[0,0,390,844],[454,0,768,1024],[1286,0,1440,900],[2790,0,2160,3840],[0,3938,320,844]]",
+        "zoom": 0.07005437055625262
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "devices-d3",
+      "dpr": 3,
+      "expected": "Non-overlapping phone, tablet, desktop and large ad; real iframe sizes and complete detached footer pixels",
+      "actual": {
+        "captures": [
+          {
+            "src": "fixtures/board-1.html",
+            "width": 768,
+            "height": 1024
+          },
+          {
+            "src": "fixtures/board-0.html",
+            "width": 390,
+            "height": 844
+          },
+          {
+            "src": "fixtures/board-3.html",
+            "width": 2160,
+            "height": 3840
+          },
+          {
+            "src": "fixtures/board-2.html",
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "src": "fixtures/board-4.html",
+            "width": 320,
+            "height": 844
+          }
+        ],
+        "samples": [
+          {
+            "width": 192,
+            "height": 256,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 98,
+            "height": 211,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 540,
+            "height": 960,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 360,
+            "height": 225,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          },
+          {
+            "width": 80,
+            "height": 211,
+            "footer": [
+              120,
+              76,
+              179,
+              255
+            ]
+          }
+        ],
+        "layout": "[[0,0,390,844],[454,0,768,1024],[1286,0,1440,900],[2790,0,2160,3840],[0,3938,320,844]]",
+        "zoom": 0.07005437055625262
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "fit-failed",
+      "dpr": 1,
+      "expected": "A failed board permits all 199 peers to finish in 200-board Fit All",
+      "actual": {
+        "count": 200,
+        "entries": 199,
+        "errorId": "4",
+        "peak": 2,
+        "active": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "jobBurst",
+      "dpr": 1,
+      "expected": "100 equal pending submissions keep one mount and replacement aborts the slow source",
+      "actual": {
+        "sameDataCalls": 100,
+        "sameKeyMounts": 1,
+        "abortsBeforeCapture": 1,
+        "committedCaptures": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "noChangedElements",
+      "dpr": 1,
+      "expected": "Native snapshot without changedElements contains the expected pixels",
+      "actual": {
+        "captures": 1,
+        "rgba": [
+          35,
+          73,
+          99,
+          255
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "hotScrollPixels",
+      "dpr": 1,
+      "expected": "Cached headers remain visible across scroll positions; overlay color is absent from the bitmap",
+      "actual": {
+        "probes": 52,
+        "identityProbes": 33,
+        "addedMounts": 0,
+        "addedCaptures": 0,
+        "overlayColorPixels": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "lru-4",
+      "dpr": 1,
+      "expected": "Force cold LRU eviction and regenerate the original pixels within the configured budget",
+      "actual": {
+        "dataset": 50,
+        "side": 512,
+        "budgetMiB": 4,
+        "levels": [
+          1
+        ],
+        "evictions": 4,
+        "peakAccountedBytes": 4194304,
+        "returnMounts": 1,
+        "rgba": [
+          35,
+          73,
+          99,
+          255
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "lru-16",
+      "dpr": 1,
+      "expected": "Force cold LRU eviction and regenerate the original pixels within the configured budget",
+      "actual": {
+        "dataset": 50,
+        "side": 1024,
+        "budgetMiB": 16,
+        "levels": [
+          1
+        ],
+        "evictions": 4,
+        "peakAccountedBytes": 16777216,
+        "returnMounts": 1,
+        "rgba": [
+          35,
+          73,
+          99,
+          255
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "lru-32",
+      "dpr": 1,
+      "expected": "Force cold LRU eviction and regenerate the original pixels within the configured budget",
+      "actual": {
+        "dataset": 50,
+        "side": 1024,
+        "budgetMiB": 32,
+        "levels": [
+          1
+        ],
+        "evictions": 4,
+        "peakAccountedBytes": 33554432,
+        "returnMounts": 1,
+        "rgba": [
+          35,
+          73,
+          99,
+          255
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "lru-64",
+      "dpr": 1,
+      "expected": "Force cold LRU eviction and regenerate the original pixels within the configured budget",
+      "actual": {
+        "dataset": 50,
+        "side": 1024,
+        "budgetMiB": 64,
+        "levels": [
+          1
+        ],
+        "evictions": 4,
+        "peakAccountedBytes": 67108864,
+        "returnMounts": 1,
+        "rgba": [
+          35,
+          73,
+          99,
+          255
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "lru-128",
+      "dpr": 1,
+      "expected": "Force cold LRU eviction and regenerate the original pixels within the configured budget",
+      "actual": {
+        "dataset": 50,
+        "side": 1024,
+        "budgetMiB": 128,
+        "levels": [
+          1
+        ],
+        "evictions": 4,
+        "peakAccountedBytes": 134217728,
+        "returnMounts": 1,
+        "rgba": [
+          35,
+          73,
+          99,
+          255
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "memory-trace",
+      "dpr": 1,
+      "expected": "Record a separate CDP memory-infra dump and inspect GPU allocator availability",
+      "actual": {
+        "dumpId": "0x5",
+        "gpuAllocators": [
+          {
+            "pid": 77851,
+            "name": "gpu/shared_images",
+            "bytes": 35282688
+          }
+        ],
+        "scope": "process-wide, standalone 50-board cold view"
+      },
+      "status": "PASS"
+    }
+  ]
+}

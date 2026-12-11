@@ -1,0 +1,227 @@
+{
+  "browser": "158.0.8127.108",
+  "tests": [
+    {
+      "id": "groups",
+      "expected": "Walk Earn default group, all 11 groups, 12 boards, both Home versions and clickable actions",
+      "actual": [
+        {
+          "group": "开屏页",
+          "ids": [
+            "screens/开屏页.html"
+          ],
+          "peak": 1
+        },
+        {
+          "group": "home-with-welcome",
+          "ids": [
+            "screens/home-with-welcome.html"
+          ],
+          "peak": 1
+        },
+        {
+          "group": "home",
+          "ids": [
+            "screens/home.html",
+            "screens/home_v2.html"
+          ],
+          "peak": 2
+        },
+        {
+          "group": "statistics",
+          "ids": [
+            "screens/statistics.html"
+          ],
+          "peak": 1
+        },
+        {
+          "group": "achievements",
+          "ids": [
+            "screens/achievements.html"
+          ],
+          "peak": 1
+        },
+        {
+          "group": "walking-calendar",
+          "ids": [
+            "screens/walking-calendar.html"
+          ],
+          "peak": 1
+        },
+        {
+          "group": "water",
+          "ids": [
+            "screens/water.html"
+          ],
+          "peak": 1
+        },
+        {
+          "group": "water-reminder",
+          "ids": [
+            "screens/water-reminder.html"
+          ],
+          "peak": 1
+        },
+        {
+          "group": "water-history",
+          "ids": [
+            "screens/water-history.html"
+          ],
+          "peak": 1
+        },
+        {
+          "group": "permissions",
+          "ids": [
+            "screens/permissions.html"
+          ],
+          "peak": 1
+        },
+        {
+          "group": "settings",
+          "ids": [
+            "screens/settings.html"
+          ],
+          "peak": 1
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "fullscreen",
+      "expected": "Full-screen Loading counts only this group while HTML is pending",
+      "actual": "0 / 2 screens loaded",
+      "status": "PASS"
+    },
+    {
+      "id": "localLoading",
+      "expected": "An identifiable board-level loading indicator appears for a delayed board",
+      "actual": {
+        "states": [
+          "loading",
+          "loading"
+        ],
+        "localIndicators": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "prompt",
+      "expected": "Copy Prompt writes the displayed text and signed HTML opens in a fresh anonymous context",
+      "actual": {
+        "originalPath": "/walk-earn/screens/home.html",
+        "clipboard": true
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "camera",
+      "expected": "Real drag, wheel zoom, reset and Fit All emit the expected camera state",
+      "actual": [
+        {
+          "zoom": 0.8,
+          "panX": 162.39999999999998,
+          "panY": 129.79999999999995
+        },
+        {
+          "zoom": 0.8,
+          "panX": 232.39999999999998,
+          "panY": 154.79999999999995
+        },
+        {
+          "zoom": 0.8800000000000001,
+          "panX": 247.84,
+          "panY": 158.77999999999997
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "switch",
+      "expected": "Replace a mounted source during group navigation, restore route after refresh",
+      "actual": [
+        "screens/settings.html"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "tab-prd",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 2,
+        "src": "prd/v2.0/index.html"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "tab-prototypes",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 1,
+        "src": "prototypes/walk-earn-v1.html"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "tab-components",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 10,
+        "src": "components/achievement-collection.html"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "tab-app-store",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "tab-google-play",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "tab-ads",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "projectSwitch",
+      "expected": "Leave a capturing Walk Earn group and load a second project with overlapping IDs through the Portal index",
+      "actual": {
+        "secondProject": "temporary fixture",
+        "rgba": [
+          24,
+          151,
+          106,
+          255
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "fallback",
+      "expected": "Portal renders the selected group when the base native API is absent",
+      "actual": {
+        "iframeCount": 1,
+        "group": "开屏页"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "errors",
+      "expected": "No uncaught runtime exceptions across Portal scenarios",
+      "actual": [],
+      "status": "PASS"
+    }
+  ]
+}

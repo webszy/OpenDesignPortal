@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Native raster quality fixture</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff}header{height:40px;background:#002b64;color:white;font:18px/40px system-ui}svg,img{display:block;width:80px;height:30px}aside{position:absolute;left:20px;top:140px;width:180px;height:64px;border-radius:16px;background:linear-gradient(90deg,#f00010,#1030f0);box-shadow:0 6px 6px #555}footer{position:absolute;bottom:0;width:100%;height:14px;background:#188044}@media(max-width:380px){footer{background:red}}
+</style>
+<header>Small type 468</header>
+<svg viewBox="0 0 80 30"><defs><pattern id="p" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="1" height="2" fill="#000"/></pattern></defs><rect width="80" height="30" fill="url(#p)"/></svg>
+<img alt="Raster stripe target"><aside></aside><footer></footer>
+<script>
+const source = document.createElement('canvas');
+source.width = 160; source.height = 60;
+const ctx = source.getContext('2d');
+ctx.fillStyle = 'white'; ctx.fillRect(0,0,160,60); ctx.fillStyle = 'black';
+for (let x=0; x<160; x+=4) ctx.fillRect(x,0,2,60);
+document.querySelector('img').src = source.toDataURL();
+</script>

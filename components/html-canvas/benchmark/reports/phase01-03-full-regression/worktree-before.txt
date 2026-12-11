@@ -1,0 +1,23 @@
+ M README.md
+ M components/html-canvas/README.md
+ M components/html-canvas/examples/basic.html
+ M components/html-canvas/html-canvas.js
+ M components/html-canvas/renderer.js
+ M package-lock.json
+ M package.json
+ M pnpm-lock.yaml
+ M portal/styles.css
+ M portal/viewer.html
+ M portal/viewer.js
+ M projects/walk-earn/screens.config.js
+ M scripts/build.mjs
+ M scripts/catalog.mjs
+ M scripts/tests/renderer.test.mjs
+?? components/html-canvas/benchmark/
+?? components/html-canvas/cache-manager.js
+?? components/html-canvas/resolution-manager.js
+?? components/html-canvas/tests/
+?? components/html-canvas/viewport-content.js
+?? components/html-canvas/virtualizer.js
+?? scripts/tests/artboard-cache.test.mjs
+?? scripts/tests/screen-groups.test.mjs

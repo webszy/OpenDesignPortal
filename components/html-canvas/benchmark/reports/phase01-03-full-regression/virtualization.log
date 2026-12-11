@@ -1,0 +1,22 @@
+npm notice run test:canvas:virtualization
+npm notice run node components/html-canvas/tests/virtualization-smoke.mjs
+PASS native-scroll-12 
+PASS native-scroll-50 
+PASS native-scroll-100 
+PASS native-scroll-200 
+PASS defaultColumns 
+PASS columns 
+PASS overscan 
+PASS liveFit 
+PASS dirty 
+PASS revisit 
+PASS animation 
+PASS fallback 
+PASS relativeProject 
+PASS resources 
+PASS progressive 
+PASS pressure 
+PASS live-overview-and-focus 
+PASS local-skeleton 
+PASS DPR-transition 
+PASS standalone-example 

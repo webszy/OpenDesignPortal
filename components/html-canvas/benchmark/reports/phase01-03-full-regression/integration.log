@@ -1,0 +1,22 @@
+✔ Layout, resolution plan and cache admission for 1 boards (1.09675ms)
+✔ Layout, resolution plan and cache admission for 5 boards (0.173208ms)
+✔ Layout, resolution plan and cache admission for 12 boards (0.204917ms)
+✔ Layout, resolution plan and cache admission for 20 boards (0.14325ms)
+✔ Layout, resolution plan and cache admission for 50 boards (0.494709ms)
+✔ Layout, resolution plan and cache admission for 100 boards (0.304708ms)
+✔ Layout, resolution plan and cache admission for 200 boards (0.621083ms)
+✔ Extreme finite coordinates keep view bounds and zoom pivot finite (0.098708ms)
+✔ Directional overscan uses adjacent layout rows, including below mixed-height boards (0.506083ms)
+✔ Indexed visibility agrees with geometric intersection for arbitrary absolute coordinates and zoom (0.781375ms)
+✔ page config and HTML metadata take priority over directories and filename versions (6.64ms)
+✔ flat versions join the base page across exports, and independent files keep their own groups (0.296708ms)
+✔ similarly named standalone files, folders and explicitly named groups have unambiguous routes (0.191875ms)
+✔ a flat version family can span HTML extensions and a matching explicit group (0.098917ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.05225

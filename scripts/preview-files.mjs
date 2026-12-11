@@ -6,7 +6,8 @@ export const manifestName = ".opendesignportal-sync.json";
 export const isHtml = file => /\.html?$/i.test(file);
 export const hasReferences = file => /\.(?:html?|css|svg|m?js)$/i.test(file);
 
-const privateNames = new Set(["references", "shared", "node_modules", "dist", "project.json", "agents.md", "design.md", "readme.md"]);
+export const designSpecName = "design.md";
+const privateNames = new Set(["references", "shared", "node_modules", "dist", "project.json", "agents.md", designSpecName, "readme.md"]);
 export function publicPath(rel) {
   return typeof rel === "string" && !/[\\\0]/.test(rel) && !/^[a-z]:/i.test(rel) &&
     rel.split("/").every(part => part && !part.startsWith(".") && !part.toLowerCase().endsWith(".artifact.json") && !privateNames.has(part.toLowerCase()));

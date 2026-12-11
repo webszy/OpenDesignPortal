@@ -119,6 +119,11 @@ export function pageOverrides(config) {
       const hasSection = entry.group != null || entry.section != null;
       const readSize = key === "components" ? componentSize : finiteSize;
       map.set(file, {
+        annotations: Array.isArray(entry.annotations) ? entry.annotations.filter(note =>
+          Number.isFinite(note?.x) && note.x >= 0 && note.x <= 100 &&
+          Number.isFinite(note.y) && note.y >= 0 && note.y <= 100 &&
+          typeof note.text === "string" && note.text.trim()
+        ).map(({ x, y, text }) => ({ x, y, text: text.trim() })) : [],
         label: cleanText(entry.label || ""),
         section: hasSection ? cleanText(entry.group ?? entry.section) : null,
         order: Number.isFinite(order) ? order : index,
@@ -357,6 +362,46 @@ export function buildPrdEntries(records) {
   return items;
 }
 
+function screenFamily(name) {
+  return name.replace(/\.html?$/i, "").replace(/([^/])_v\d+$/i, "$1");
+}
+
+function screenVersion(file) {
+  return Number(file.match(/_v(\d+)\.html?$/i)?.[1] || 0);
+}
+
+function buildScreenGroups(screens) {
+  const pages = screens.filter(item => item.kind === "html");
+  const families = new Set(pages.filter(item => /_v\d+\.html?$/i.test(item.name))
+    .map(item => screenFamily(item.name)));
+  const orderedFiles = new Set(pages.filter(item => Number.isFinite(item.order)).map(item => item.file));
+  const groups = new Map();
+  const idCounts = new Map();
+  for (const item of pages) {
+    const directory = item.name.match(/^(?:preview\/)?screens\/([^/]+)\//)?.[1];
+    const stem = screenFamily(item.name);
+    const family = stem.replace(/^screens\//, "");
+    const named = item.screenGroup || directory || (families.has(stem) && family);
+    const key = named ? `group:${named}` : `file:${item.name}`;
+    if (!groups.has(key)) {
+      const id = named || family;
+      groups.set(key, { id, label: named || path.posix.basename(family), files: [] });
+      idCounts.set(id, (idCounts.get(id) || 0) + 1);
+    }
+    groups.get(key).files.push(item.file);
+  }
+  for (const [key, group] of groups) {
+    // A standalone file and a folder can share a name but need distinct URLs.
+    if (idCounts.get(group.id) > 1 || group.id.includes(":")) group.id = key;
+    // Catalog order already includes the configured array position or explicit order.
+    const ordered = group.files.filter(file => orderedFiles.has(file));
+    const automatic = group.files.filter(file => !orderedFiles.has(file));
+    automatic.sort((a, b) => screenVersion(a) - screenVersion(b));
+    group.files = ordered.concat(automatic);
+  }
+  return [...groups.values()];
+}
+
 export function buildCatalog(records, specified, pageConfig) {
   const catalog = { screens: [], components: [], prototypes: [], "app-store": [], "google-play": [], ads: [], prd: [] };
   const overrides = pageOverrides(pageConfig);
@@ -367,6 +412,7 @@ export function buildCatalog(records, specified, pageConfig) {
     if (!group || !previewExtensions.has(extension)) continue;
     const config = overrideFor(record, overrides);
     const meta = metaOf(record);
+    const configuredSection = config?.section ?? meta.section;
     const device = config?.device || meta.device || inferDevice(record.file);
     const preset = DEVICES[device] || DEVICES.mobile;
     const custom = Boolean(config?.width && config?.height);
@@ -378,9 +424,11 @@ export function buildCatalog(records, specified, pageConfig) {
       label: config?.label || meta.label || readableLabel(record.file, record.title),
       kind: assetKind(extension),
       group,
-      section: config && config.section !== null ? config.section : (meta.section !== null ? meta.section : pageSection(record.file)),
+      section: configuredSection ?? pageSection(record.file),
+      ...(group === "screens" ? { screenGroup: configuredSection ?? "" } : {}),
       order,
       device,
+      ...(group === "screens" && config?.annotations.length ? { annotations: config.annotations } : {}),
       configuredSize: custom,
       width: custom ? config.width : preset.width,
       height: custom ? config.height : preset.height,
@@ -401,6 +449,7 @@ export function buildCatalog(records, specified, pageConfig) {
     disambiguateLabels(items);
     items.sort(compareItems);
   }
+  catalog.screenGroups = buildScreenGroups(catalog.screens);
   catalog.default = pickDefault(catalog.screens, catalog.prototypes, specified);
   const prototypeSpec = pageConfig && typeof pageConfig === "object" && !Array.isArray(pageConfig) ? pageConfig.prototype : undefined;
   catalog.prototype = pickPrototype(catalog.prototypes, prototypeSpec);

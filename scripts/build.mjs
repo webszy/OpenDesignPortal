@@ -2,6 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { cp, lstat, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { buildCatalog, buildPrdEntries, buildPrdVersions, missingPageConfig, normalizeSpecified, parsePageConfig, pickPrdEntry } from "./catalog.mjs";
 import { copyPrdFiles, listPrdFiles, readPrdVersionMetas } from "./prd.mjs";
 import { assertUniqueSlugs, entryAt, assertApp, listProjectSlugs, projectFields, projectPath, root } from "./projects.mjs";
@@ -49,6 +50,14 @@ async function discoverProjects() {
     const defaultPreview = readTag(html, /<meta\s+name=["']opendesignportal-default["']\s+content=["']([^"']*)["']/i)
       || readTag(html, /<meta\s+content=["']([^"']*)["']\s+name=["']opendesignportal-default["']/i);
     let pageConfig = parsePageConfig(readJsonScript(html, "opendesignportal-pages"));
+    const screensPath = path.join(directory, "screens.config.js");
+    const screensEntry = await entryAt(screensPath);
+    if (screensEntry) {
+      if (!screensEntry.isFile()) throw new Error(`无效的 Screens 配置文件：${screensPath}`);
+      const { default: screens } = await import(pathToFileURL(screensPath).href);
+      if (!Array.isArray(screens)) throw new Error(`Screens 配置须默认导出数组：${screensPath}`);
+      pageConfig = { ...pageConfig, screens };
+    }
     const prototypeMeta = readMeta(html, "opendesignportal-prototype");
     if (prototypeMeta) {
       if (!pageConfig || typeof pageConfig !== "object" || Array.isArray(pageConfig)) pageConfig = {};
@@ -196,7 +205,7 @@ await copyFiltered(path.join(root, "portal", "screen-label.js"), path.join(dist,
 await copyFiltered(path.join(root, "portal", "component-frame.js"), path.join(dist, "component-frame.js"));
 const htmlCanvas = path.join(root, "components", "html-canvas");
 await mkdir(path.join(dist, "html-canvas"), { recursive: true });
-for (const file of ["index.js", "renderer.js", "html-canvas.js", "styles.css"]) {
+for (const file of ["index.js", "renderer.js", "viewport-content.js", "virtualizer.js", "cache-manager.js", "resolution-manager.js", "html-canvas.js", "styles.css"]) {
   await copyFiltered(path.join(htmlCanvas, file), path.join(dist, "html-canvas", file));
 }
 await copyFiltered(path.join(root, "portal", "assets"), path.join(dist, "assets"));

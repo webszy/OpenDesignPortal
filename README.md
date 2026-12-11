@@ -38,6 +38,9 @@
 │       ├── html-canvas.js
 │       ├── index.js
 │       ├── renderer.js
+│       ├── viewport-content.js
+│       ├── cache-manager.js
+│       ├── benchmark/
 │       ├── styles.css
 │       └── examples/
 ├── projects/
@@ -120,7 +123,7 @@ npm run build
 npm run dev
 ```
 
-使用 pnpm 时，在仓库根目录运行 `pnpm run sync -- focus-timer` 同步该 App，再运行 `pnpm run build` 刷新工作台目录。
+使用 pnpm 时，在仓库根目录运行 `pnpm run sync -- <app-name>` 同步该 App，再运行 `pnpm run build` 刷新工作台目录。
 
 | 命令 | 行为 |
 | --- | --- |
@@ -157,7 +160,7 @@ npm run dev
 
 构建会扫描 `preview/`、同步清单和 App 根目录的 `prd/`，生成设计资产清单，并把 `portal/viewer.html` 写成每个项目的预览工作台。所有项目共用这一套 Viewer。打开项目后默认进入 Screens。
 
-Screens 把该项目的全部 Screen HTML 转成 Artboard，交给 `components/html-canvas/`。组件使用浏览器原生 HTML-in-Canvas：同源 drawable iframe、`paint` 事件和 `requestPaint()`。页面按行自动排列，并显示页面名称。画布可以平移、滚轮缩放、Fit All 和重置视图，也可以在新窗口打开当前页面。Fit All 旁的 Copy URL 复制下拉框当前选中的 Screen。每个 Screen 标题栏右上角的 AI 按钮打开该画板的提示词弹窗。弹窗的 Copy URL 和 Copy Prompt 使用同一张设计稿的签名 HTML 链接，有效期 24 小时。浏览器没有该 API 时，Viewer 改为按设备尺寸排列 iframe，按钮仍在每张卡片的标题栏右侧。组件只接收 Artboard 和可选的操作按钮，不读取清单，也不知道栏目或提示词内容。Portal 负责读清单和映射。可复制的说明在 `components/html-canvas/README.md`。`examples/` 只用于本地验证，不进入门户导航，也不进入 `dist/`。
+Screens 左侧的 Page Groups 列出各组及页面数，可折叠。打开时选择清单顺序中的第一个有效组。Portal 只把当前组的 Screen HTML 转成 Artboard 交给 `components/html-canvas/`。切组时销毁上一组的画布，单页组以 100% 水平居中显示，多页组按宽度适配，并回到顶部。全屏 Loading 统计首屏可见页面，画布发出首次有效绘制的 `ready` 事件后收起。Screens 默认使用 `cached` 模式，每行 4 个画板。可见的设计页通过原生 HTML-in-Canvas 生成完整位图，随后释放 iframe。平移和缩放复用位图。滚轮、触控板和原生滚动条可连续浏览后续行。Ctrl 或 Command 加滚轮缩放，工具栏提供 Fit All、重置视图和打开原页面。Fit All 旁的 Copy URL 复制下拉框当前选中的 Screen。每个 Screen 标题栏右上角的 AI 按钮打开该画板的提示词弹窗。弹窗的 Copy URL 和 Copy Prompt 使用同一张设计稿的签名 HTML 链接，有效期 24 小时。浏览器没有该 API 时，Viewer 改为按设备尺寸排列 iframe，按钮仍在每张卡片的标题栏右侧。组件只接收 Artboard 和可选的操作按钮，不读取清单，也不知道栏目或提示词内容。Portal 负责读清单和映射。可复制的说明在 `components/html-canvas/README.md`。`examples/` 与 `benchmark/` 供本地验证和性能对照。
 
 Prototypes 只用一个 iframe 打开原型入口。未配置时入口是 `prototypes/index.html`。`opendesignportal-pages` 里的字符串 `prototype` 可以指定另一个已经存在的 HTML，例如 `{ "prototype": "prototypes/index.html" }`。工作台也可以写 `<meta name="opendesignportal-prototype">`，项目配置优先。指定的文件不存在时这一栏为空，不会改去打开其他原型。单独放一个 `prototypes/purchase.html` 不会变成入口。
 
@@ -169,9 +172,9 @@ PRD 排在 Screens 之前，打开项目后默认仍进入 Screens。每个项�
 
 HTML 在主区域的 iframe 里阅读。一个版本里优先打开该版本的 `index.html`，没有它时打开第一份 HTML；有多份 HTML 时可以切换。Legacy 文档仍优先打开 `prd/index.html`。iframe 保留文档自己的样式、目录、图片和交互，不限制成手机尺寸，版本内的相对路径保持不变。Markdown、PDF、Word、Excel、TXT 等其他文件沿用文件列表，显示原始文件名、类型、图标、大小和下载按钮。点击文件名或下载按钮会下载原文件，不在页面里预览。HTML 和其他文件同时存在时，文档在上，附件列表在下。没有文件时显示空状态。CSS、JavaScript、图片和字体随页面复制，但不列入文档或附件。`version.json` 只作为版本信息，不列入文档。这些文件和依赖都走门户原有的密码保护，未登录时直接访问也不会返回内容。同步命令不读取、不覆盖 `prd/`。
 
-页面名称、顺序、分组和设备尺寸仍来自工作台 `preview/index.html` 里的 `opendesignportal-pages`。没有配置时，名称用文档标题或文件名，分组用子目录，设备默认是 Mobile；路径里的 `tablet` 或 `desktop` 会选择对应尺寸。Components 可以在同一条配置里写 `width` 和 `height` 来固定预览尺寸，高度可以小于一屏。可选的 `opendesignportal-default` 仍记录默认页面，但不会只打开这一页。工作台 `preview/index.html` 不会放进画布。
+项目根目录可用 `screens.config.js` 默认导出 Screens 数组。组的顺序取决于成员在清单中首次出现的位置。组内页面默认按配置数组顺序展示；未指定顺序的页面排在其后，再按文件名中的版本号排列。`group` 可指定页面组，优先于页面的 `opendesignportal-group` 元数据。两者都省略时，优先使用 `screens/` 下的一级子目录；平铺的 `home.html`、`home_v2.html`、`home_v10.html` 归入 `home` 组。其他独立页面各自成组。每项用 `file` 指定页面，可用 `annotations` 配置多个注释点，字段为百分比坐标 `x`、`y` 和文字 `text`。构建时此数组优先于内联的 `screens`。其他页面配置来自工作台 `preview/index.html` 里的 `opendesignportal-pages`。没有配置时，名称用文档标题或文件名，分组用子目录，设备默认是 Mobile；路径里的 `tablet` 或 `desktop` 会选择对应尺寸。Components 可以在同一条配置里写 `width` 和 `height` 来固定预览尺寸，高度可以小于一屏。可选的 `opendesignportal-default` 仍记录默认页面，但不会只打开这一页。工作台 `preview/index.html` 不会放进画布。
 
-分类可以用 hash 打开。`/<app-name>/#screens` 是全部 Screen。`/<app-name>/#screens/screens/home.html` 选中该页，供新窗口打开，不切换成另一种视图。`#prd` 打开最新 PRD。`?version=v1.0#prd` 打开指定版本。`#prd/prd/index.html` 选中 Legacy 中的一份 HTML，`#prd/prd/v1.0/index.html` 选中该版本中的一份 HTML。`#preview` 等同于 `#screens`。需要导出的页面仍保留原来的公开地址，同名的不同设计分别列入清单。
+分类可以用 hash 打开。`/<app-name>/#screens` 打开第一个页面组。`/<app-name>/?group=home#screens` 打开 Home 版本对比。`/<app-name>/#screens/screens/home_v2.html` 会定位到包含该文件的组，并选中这一页。组链接可刷新或通过浏览器历史恢复。`#prd` 打开最新 PRD。`?version=v1.0#prd` 打开指定版本。`#prd/prd/index.html` 选中 Legacy 中的一份 HTML，`#prd/prd/v1.0/index.html` 选中该版本中的一份 HTML。`#preview` 等同于 `#screens`。需要导出的页面仍保留原来的公开地址，同名的不同设计分别列入清单。
 
 | 路径 | 清单分组 | 工作台分类 |
 | --- | --- | --- |
@@ -186,9 +189,23 @@ HTML 在主区域的 iframe 里阅读。一个版本里优先打开该版本的 
 
 可列入入口的文件是 HTML、SVG、常见位图、MP4、WebM 和 PDF。分类目录之外只列入 HTML。`.gitkeep` 不会部署。工作台页面 `preview/index.html` 不列入文件列表。
 
-### HTML-in-Canvas 兼容性和限制
+### Walk Earn 页面组性能记录
 
-依据 Chrome 的 HTML-in-Canvas 说明、WICG explainer，以及 html-in-canvas.dev 的 API 记录。多页排列由渲染模块的单元测试覆盖。当时只跑了构建和单元测试，没有启动浏览器，所以没有在本机确认 Canvas 像素和命中测试。
+2026-12-10 在本机用 Chrome 158.0.8127.108 无头模式、1440 × 900 视口、DPR 1 和原生 HTML-in-Canvas 测试。12 个设计页面生成 11 个组，默认组为开屏页，`home` 组包含 `home.html` 和 `home_v2.html`。
+
+| 测量项 | 优化前 · 全部页面 | 优化后 · 默认开屏页 | 优化后 · Home 两个版本 |
+| --- | ---: | ---: | ---: |
+| 活跃设计 iframe | 12 | 1 | 2 |
+| 渲染进程 RSS 合计（MiB） | 815.1 | 541.1 | 617.5 |
+| 导航至首次有效 Canvas 绘制（ms） | 406.8 | 68.8 | 156.0 |
+| 平移、缩放期间帧率（帧/秒） | 9.4 | 60.0 | 18.1 |
+| 帧间隔 P95（ms） | 133.3 | 16.7 | 66.8 |
+
+每列独立启动 5 次浏览器，取各指标的中位数。使用本机静态服务和全新浏览器配置，从导航开始计时至组件发出 `ready`。收起 Loading、重置到 80% 缩放并回收 JS 垃圾后，采样该 Chrome 实例所有 renderer 进程的常驻内存。按住画布空白区，在 120 个 `requestAnimationFrame` 间隔中连续平移，每 5 帧交替滚轮放大或缩小。帧率取自实际帧间隔，包含设计页自身的动画开销。
+
+在本地 Worker 中逐组核对了 Canvas 和后备 iframe 视图。首次导航只请求开屏设计，切换时旧 iframe 脱离文档并失去浏览上下文。连续切组后只有最终组更新进度。Home 的两个版本同时可见，原有页面深链、浏览器前进后退、Copy Prompt 和签名 HTML 地址均已通过浏览器验证。
+
+### HTML-in-Canvas 兼容性和限制
 
 - Chrome 157 及以上默认提供该 API。Chromium 147–156 和 Brave Stable 需要打开 `chrome://flags/#canvas-draw-element`。其他浏览器没有该 API，Screens 改为 iframe 排列。
 - 画布同时写 `layoutsubtree` 和 `content="drawable"`。每个被绘制的元素是 canvas 的直接子节点，并带 `drawable`。Chrome 157 使用后面这一组；更早的 Chromium 只认识 `layoutsubtree` 和直接子节点。
@@ -209,13 +226,13 @@ Worker 使用以下服务端配置。前两项必填，第三项用于签发和�
 - `SESSION_SECRET` 用于会话 Cookie 的签名，是一段 Base32 随机串。
 - `SHARE_SECRET` 使用独立的高强度随机密钥。轮换后，已有分享链接立即失效。单条分享链接到期前指向该地址当前发布的版本。
 
+Cookie 的中间段是当前密码的 HMAC。修改 `PORTAL_PASSWORD` 或 `SESSION_SECRET` 后，已经发出的 Cookie 会立即失效，不需要清理数据库。密钥通过 Cloudflare Secrets 生效，不需要为了改密码重新部署代码。本次没有执行 `wrangler secret put`，也没有部署。
+
 在仓库根目录生成 `SESSION_SECRET`。下面的命令读取 32 字节随机数，按 Base32 打印一行（56 个字符，末尾的 `=` 是填充）。把这一整行写入 `.dev.vars`，或在 `wrangler secret put SESSION_SECRET` 的提示里粘贴。
 
 ```bash
 python3 -c 'import os,base64; print(base64.b32encode(os.urandom(32)).decode())'
 ```
-
-Cookie 的中间段是当前密码的 HMAC。修改 `PORTAL_PASSWORD` 或 `SESSION_SECRET` 后，已经发出的 Cookie 会立即失效，不需要清理数据库。密钥通过 Cloudflare Secrets 生效，不需要为了改密码重新部署代码。本次没有执行 `wrangler secret put`，也没有部署。
 
 本地在仓库根目录新建 `.dev.vars`，按以下名称填写本机专用值。这个文件已在 `.gitignore` 中，不要提交：
 
@@ -247,7 +264,7 @@ Worker 名称是 `OpenDesignPortal`。`worker/entry.js` 载入构建生成的分
 
 构建写入 `robots.txt` 和 `_headers`。`_headers` 为全部路径加上 `X-Robots-Tag: noindex`。`npm run deploy` 构建完成后直接执行 `wrangler deploy`。密码密钥需要按上一节单独写入，部署本身不会读取 `.dev.vars`。
 
-不会进入 `dist/` 的内容：`DESIGN.md`、`AGENTS.md`、`README.md`、`project.json`、`references/`、`shared/`、`.od/`、环境变量和密钥，以及 `components/html-canvas/examples/`。构建只复制组件的 `index.js`、`renderer.js`、`html-canvas.js` 和 `styles.css`。
+不会进入 `dist/` 的内容：`DESIGN.md`、`AGENTS.md`、`README.md`、`project.json`、`references/`、`shared/`、`.od/`、环境变量和密钥，以及 `components/html-canvas/examples/`。构建只复制组件根目录的运行时 JS 模块和 `styles.css`。
 
 Cloudflare Workers Builds 连接本仓库时：
 

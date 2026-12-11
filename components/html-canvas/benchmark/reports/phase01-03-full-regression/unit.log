@@ -1,0 +1,21 @@
+✔ admission evicts cold LRU before nearby entries and preserves visible bitmaps (0.757458ms)
+✔ keys include project-relative URL, ID, content version, CSS and raster dimensions and DPR (0.122667ms)
+✔ four-column layout keeps fixed coordinates and uses the tallest board in each row (0.372041ms)
+✔ cold maximum LOD, custom caps and hysteresis select physical raster sizes (0.1275ms)
+✔ working set includes scratch space and preserves focus within a constrained budget (0.70125ms)
+✔ in-flight raster reservations share the same ceiling as resident bitmaps (0.0795ms)
+✔ legacy width-based rows wrap and keep labels above each page (0.623917ms)
+✔ explicit coordinates stay put and other artboards still wrap from the origin (0.072584ms)
+✔ fit, reset, and zoom keep the pointer anchored (0.1615ms)
+✔ fit includes all four screens and their fixed-height titles on narrow or short canvases (0.143333ms)
+✔ iframe load distinguishes HTTP error documents, blank frames and missing timing data (9.786541ms)
+✔ title and action stay a fixed screen size on the artboard (0.125ms)
+✔ drawable hrefs stay on the project and the API is detectable without a browser (0.323ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.642334

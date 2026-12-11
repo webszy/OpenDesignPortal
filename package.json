@@ -9,11 +9,23 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && wrangler dev --local --ip 127.0.0.1 --no-infer-origin-from-routes",
     "dev:static": "node scripts/build.mjs && node scripts/dev.mjs",
-    "deploy": "node scripts/build.mjs --deploy", 
-    "publish": "node scripts/publish.mjs"
+    "deploy": "node scripts/build.mjs --deploy",
+    "publish": "node scripts/publish.mjs",
+    "test:canvas": "node components/html-canvas/tests/run-all.mjs",
+    "test:canvas:unit": "node --test scripts/tests/renderer.test.mjs scripts/tests/artboard-cache.test.mjs",
+    "test:canvas:integration": "node --test components/html-canvas/tests/integration.test.mjs scripts/tests/screen-groups.test.mjs",
+    "test:canvas:e2e": "node components/html-canvas/tests/run-e2e.mjs",
+    "test:canvas:portal": "npm run build && node components/html-canvas/tests/run-portal.mjs",
+    "benchmark:canvas": "node components/html-canvas/benchmark/review.mjs",
+    "benchmark:canvas:regression": "node components/html-canvas/benchmark/regression.mjs",
+    "benchmark:canvas:report": "node components/html-canvas/benchmark/summarize-regression.mjs",
+    "test:canvas:acceptance": "node components/html-canvas/tests/run-acceptance.mjs",
+    "benchmark:canvas:stress": "node components/html-canvas/benchmark/review.mjs --stress",
+    "test:canvas:virtualization": "node components/html-canvas/tests/virtualization-smoke.mjs"
   },
   "devDependencies": {
     "parse5": "^7.3.0",
+    "playwright-core": "1.61.1",
     "serve-static": "^2.2.1",
     "wrangler": "^4"
   }

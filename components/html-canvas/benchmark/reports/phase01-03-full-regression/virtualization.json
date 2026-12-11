@@ -1,0 +1,453 @@
+{
+  "browser": "158.0.8127.108",
+  "tests": [
+    {
+      "id": "native-scroll-12",
+      "status": "PASS",
+      "actual": {
+        "first": {
+          "view": {
+            "zoom": 0.8961038961038961,
+            "panX": 48,
+            "panY": 51.532467532467535
+          },
+          "events": {
+            "start": 1,
+            "ready": [
+              {
+                "total": 4,
+                "loaded": 4,
+                "failed": 0,
+                "settled": 4,
+                "indeterminate": false
+              }
+            ]
+          },
+          "visible": 4,
+          "near": 4,
+          "scrollTop": 0,
+          "width": 1200,
+          "height": 420,
+          "contentHeight": 1220,
+          "count": 12,
+          "fifth": [
+            0,
+            438
+          ],
+          "entries": 8
+        },
+        "wheel": {
+          "offset": 200,
+          "panY": -148.46753246753246
+        },
+        "bottom": {
+          "offset": 958,
+          "alive": 0,
+          "events": 1
+        },
+        "returnNavigations": 0,
+        "returnPixel": [
+          35,
+          73,
+          99,
+          255
+        ],
+        "fit": {
+          "entries": 12,
+          "peakDOM": 2,
+          "reportedPeak": 2,
+          "active": 0,
+          "peakAccountedBytes": 3624400,
+          "bytes": 265200,
+          "budget": 67108864,
+          "starts": 1,
+          "ready": 1,
+          "stable": true
+        }
+      }
+    },
+    {
+      "id": "native-scroll-50",
+      "status": "PASS",
+      "actual": {
+        "first": {
+          "view": {
+            "zoom": 0.8961038961038961,
+            "panX": 48,
+            "panY": 51.532467532467535
+          },
+          "events": {
+            "start": 1,
+            "ready": [
+              {
+                "total": 4,
+                "loaded": 4,
+                "failed": 0,
+                "settled": 4,
+                "indeterminate": false
+              }
+            ]
+          },
+          "visible": 4,
+          "near": 4,
+          "scrollTop": 0,
+          "width": 1200,
+          "height": 420,
+          "contentHeight": 5145,
+          "count": 50,
+          "fifth": [
+            0,
+            438
+          ],
+          "entries": 8
+        },
+        "wheel": {
+          "offset": 200,
+          "panY": -148.46753246753246
+        },
+        "bottom": {
+          "offset": 4883,
+          "alive": 0,
+          "events": 1
+        },
+        "returnNavigations": 0,
+        "returnPixel": [
+          35,
+          73,
+          99,
+          255
+        ],
+        "fit": {
+          "entries": 50,
+          "peakDOM": 2,
+          "reportedPeak": 2,
+          "active": 0,
+          "peakAccountedBytes": 3138200,
+          "bytes": 1105000,
+          "budget": 67108864,
+          "starts": 1,
+          "ready": 1,
+          "stable": true
+        }
+      }
+    },
+    {
+      "id": "native-scroll-100",
+      "status": "PASS",
+      "actual": {
+        "first": {
+          "view": {
+            "zoom": 0.8961038961038961,
+            "panX": 48,
+            "panY": 51.532467532467535
+          },
+          "events": {
+            "start": 1,
+            "ready": [
+              {
+                "total": 4,
+                "loaded": 4,
+                "failed": 0,
+                "settled": 4,
+                "indeterminate": false
+              }
+            ]
+          },
+          "visible": 4,
+          "near": 4,
+          "scrollTop": 0,
+          "width": 1200,
+          "height": 420,
+          "contentHeight": 9855,
+          "count": 100,
+          "fifth": [
+            0,
+            438
+          ],
+          "entries": 8
+        },
+        "wheel": {
+          "offset": 200,
+          "panY": -148.46753246753246
+        },
+        "bottom": {
+          "offset": 9593,
+          "alive": 0,
+          "events": 1
+        },
+        "returnNavigations": 0,
+        "returnPixel": [
+          35,
+          73,
+          99,
+          255
+        ],
+        "fit": {
+          "entries": 100,
+          "peakDOM": 2,
+          "reportedPeak": 2,
+          "active": 0,
+          "peakAccountedBytes": 4906200,
+          "bytes": 2210000,
+          "budget": 67108864,
+          "starts": 1,
+          "ready": 1,
+          "stable": true
+        }
+      }
+    },
+    {
+      "id": "native-scroll-200",
+      "status": "PASS",
+      "actual": {
+        "first": {
+          "view": {
+            "zoom": 0.8961038961038961,
+            "panX": 48,
+            "panY": 51.532467532467535
+          },
+          "events": {
+            "start": 1,
+            "ready": [
+              {
+                "total": 4,
+                "loaded": 4,
+                "failed": 0,
+                "settled": 4,
+                "indeterminate": false
+              }
+            ]
+          },
+          "visible": 4,
+          "near": 4,
+          "scrollTop": 0,
+          "width": 1200,
+          "height": 420,
+          "contentHeight": 19667,
+          "count": 200,
+          "fifth": [
+            0,
+            438
+          ],
+          "entries": 8
+        },
+        "wheel": {
+          "offset": 200,
+          "panY": -148.46753246753246
+        },
+        "bottom": {
+          "offset": 19405,
+          "alive": 0,
+          "events": 1
+        },
+        "returnNavigations": 0,
+        "returnPixel": [
+          35,
+          73,
+          99,
+          255
+        ],
+        "fit": {
+          "entries": 200,
+          "peakDOM": 2,
+          "reportedPeak": 2,
+          "active": 0,
+          "peakAccountedBytes": 7116200,
+          "bytes": 4420000,
+          "budget": 67108864,
+          "starts": 1,
+          "ready": 1,
+          "stable": true
+        }
+      }
+    },
+    {
+      "id": "defaultColumns",
+      "status": "PASS"
+    },
+    {
+      "id": "columns",
+      "status": "PASS"
+    },
+    {
+      "id": "overscan",
+      "status": "PASS"
+    },
+    {
+      "id": "liveFit",
+      "status": "PASS"
+    },
+    {
+      "id": "dirty",
+      "status": "PASS",
+      "actual": {
+        "overlayCaptures": 0,
+        "dirty": [
+          "fixtures/board-0.html",
+          "fixtures/board-2.html",
+          "fixtures/board-1.html"
+        ]
+      }
+    },
+    {
+      "id": "revisit",
+      "status": "PASS",
+      "actual": {
+        "initialMisses": 4,
+        "returnHits": 4,
+        "newMounts": 0
+      }
+    },
+    {
+      "id": "animation",
+      "status": "PASS",
+      "actual": {
+        "cachedGenerations": 2,
+        "liveDelta": 10,
+        "paint": 13
+      }
+    },
+    {
+      "id": "fallback",
+      "status": "PASS",
+      "actual": {
+        "partial": "live",
+        "base": "unsupported"
+      }
+    },
+    {
+      "id": "relativeProject",
+      "status": "PASS",
+      "actual": {
+        "first": [
+          18,
+          69,
+          120,
+          255
+        ],
+        "second": [
+          152,
+          50,
+          20,
+          255
+        ]
+      }
+    },
+    {
+      "id": "resources",
+      "status": "PASS",
+      "actual": {
+        "rootListeners": 0,
+        "timers": 0,
+        "intervals": 0,
+        "observers": 0,
+        "liveBitmaps": 0,
+        "iframes": 0,
+        "closedDraws": 0
+      }
+    },
+    {
+      "id": "progressive",
+      "status": "PASS",
+      "actual": {
+        "dpr": 1,
+        "sizes": [
+          [
+            98,
+            211
+          ],
+          [
+            195,
+            422
+          ],
+          [
+            390,
+            844
+          ],
+          [
+            780,
+            1688
+          ]
+        ],
+        "detail": {
+          "text": [
+            3.3,
+            16.3
+          ],
+          "svg": [
+            0,
+            125.8
+          ],
+          "raster": [
+            0,
+            125.8
+          ]
+        },
+        "peakAccountedBytes": 11849760,
+        "mountsDuringOscillation": 0
+      }
+    },
+    {
+      "id": "pressure",
+      "status": "PASS",
+      "actual": {
+        "dpr": 1,
+        "fitPixels": 552500,
+        "peakAccountedBytes": 4176900,
+        "peakIframes": 2,
+        "upgrades": 32,
+        "downgrades": 32,
+        "evictions": 10
+      }
+    },
+    {
+      "id": "live-overview-and-focus",
+      "status": "PASS",
+      "actual": {
+        "active": 3,
+        "peak": 3,
+        "ready": {
+          "total": 200,
+          "loaded": 3,
+          "failed": 0,
+          "settled": 200,
+          "indeterminate": false,
+          "deferred": 197
+        },
+        "afterDestroy": 0
+      }
+    },
+    {
+      "id": "local-skeleton",
+      "status": "PASS",
+      "actual": {
+        "busy": 4,
+        "starts": 1
+      }
+    },
+    {
+      "id": "DPR-transition",
+      "status": "PASS",
+      "actual": [
+        2,
+        2400,
+        520,
+        [
+          35,
+          73,
+          99,
+          255
+        ]
+      ]
+    },
+    {
+      "id": "standalone-example",
+      "status": "PASS",
+      "actual": {
+        "count": 2,
+        "mode": "live",
+        "frames": 2
+      }
+    }
+  ]
+}
