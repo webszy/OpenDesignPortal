@@ -1,0 +1,58 @@
+:root {
+  --primary: #6366f1;
+  --primary-soft: #eef2ff;
+  --bg: #f8f9fc;
+  --surface: #ffffff;
+  --text: #18181b;
+  --muted: #71717a;
+  --border: #e4e4e7;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --danger-soft: #fef2f2;
+  --neutral-soft: #f4f4f5;
+  --shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 20px rgba(24, 24, 27, 0.04);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --odp-primary: var(--primary);
+  --odp-primary-soft: var(--primary-soft);
+  --odp-background: var(--bg);
+  --odp-surface: var(--surface);
+  --odp-text: var(--text);
+  --odp-muted: var(--muted);
+  --odp-border: var(--border);
+  --odp-danger: var(--danger);
+  --odp-on-primary: var(--surface);
+  --odp-backdrop: rgb(24 24 27 / 45%);
+  --odp-font: var(--font);
+  --odp-body: 16px/22px var(--font);
+  --odp-caption: 13px/18px var(--font);
+  --odp-title: 22px/28px var(--font);
+  --odp-weight: 600;
+  --odp-space-xs: 4px;
+  --odp-space-sm: 8px;
+  --odp-space-md: 16px;
+  --odp-space-lg: 24px;
+  --odp-radius: 16px;
+  --odp-line: 1px solid var(--border);
+  --odp-shadow: var(--shadow);
+  --odp-primary-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+  --odp-danger-background: transparent;
+  --odp-danger-color: var(--danger);
+  --odp-size-sm: 32px;
+  --odp-size-md: 44px;
+  --odp-size-lg: 52px;
+  --odp-icon-size: 24px;
+  --odp-icon-stroke: 1.75;
+  --odp-tab-height: 83px;
+  --odp-tab-padding: 8px 0 0;
+  --odp-tab-icon-gap: 3px;
+  --odp-tab-font: 11px/14px var(--font);
+  --odp-focus: 2px solid var(--primary);
+  --odp-hover: .94;
+  --odp-active: .85;
+  --odp-disabled: .5;
+}
+
+odp-button:is(:not([variant]), [variant="primary"]) {
+  --odp-weight: 650;
+  --odp-button-tracking: -0.015em;
+}

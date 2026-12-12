@@ -5,8 +5,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { buildCatalog, buildPrdEntries, buildPrdVersions, missingPageConfig, normalizeSpecified, parsePageConfig, pickPrdEntry } from "./catalog.mjs";
 import { copyPrdFiles, listPrdFiles, readPrdVersionMetas } from "./prd.mjs";
-import { assertUniqueSlugs, entryAt, assertApp, listProjectSlugs, projectFields, projectPath, root } from "./projects.mjs";
-import { encodePath, hasReferences, isHtml, localFile, manifestName, publicPath, references, resolveRef, walkFiles } from "./preview-files.mjs";
+import { assertUniqueSlugs, entryAt, assertApp, listProjectSlugs, projectPath, readProjectConfig, root } from "./projects.mjs";
+import { componentVersion, encodePath, hasReferences, isHtml, localFile, manifestName, publicPath, references, resolveRef, walkFiles } from "./preview-files.mjs";
 
 const dist = path.join(root, "dist");
 const iconCandidates = ["icon.svg", "icon.png", "icon.webp", "icon.jpg", "icon.jpeg", "app-icon.svg", "app-icon.png"];
@@ -38,15 +38,7 @@ async function discoverProjects() {
     const html = await readFile(indexPath, "utf8");
     const title = readTag(html, /<title>([^<]*)<\/title>/i);
     const description = readMeta(html, "description");
-    const configPath = path.join(directory, "project.json");
-    const configEntry = await entryAt(configPath);
-    let config = {};
-    if (configEntry) {
-      if (!configEntry.isFile()) throw new Error(`无效的 project.json：${slug}`);
-      try { config = JSON.parse(await readFile(configPath, "utf8")); }
-      catch { throw new Error(`无效的 project.json：${slug}`); }
-    }
-    const fields = projectFields(slug, config, description);
+    const fields = await readProjectConfig(directory, slug, description);
     const defaultPreview = readTag(html, /<meta\s+name=["']opendesignportal-default["']\s+content=["']([^"']*)["']/i)
       || readTag(html, /<meta\s+content=["']([^"']*)["']\s+name=["']opendesignportal-default["']/i);
     let pageConfig = parsePageConfig(readJsonScript(html, "opendesignportal-pages"));
@@ -102,8 +94,9 @@ async function catalogFor(preview, generated, specified, pageConfig) {
     let title = "";
     let page = null;
     if (isHtml(name)) {
+      let html;
       try {
-        const html = await readFile(file, "utf8");
+        html = await readFile(file, "utf8");
         title = readTag(html, /<title>([^<]*)<\/title>/i);
         page = {
           label: readMeta(html, "opendesignportal-label"),
@@ -114,6 +107,7 @@ async function catalogFor(preview, generated, specified, pageConfig) {
       } catch {
         title = "";
       }
+      if (page) page.componentVersion = componentVersion(rel, html);
     }
     records.push({ name, file: rel, title, page });
   }
@@ -173,7 +167,7 @@ async function checkReferences(screenFiles) {
     for (const ref of references(rel, text, document, shared)) {
       try {
         const target = resolveRef(rel, ref);
-        if (target.daemon) throw new Error("引用了本地服务");
+        if (target.localOnly) throw new Error("引用了本地服务");
         let dest = target.absolute ? target.absolute.replace(/^\//, "") || "index.html" : target.rel;
         if (!dest || (ref.optional && !shareableAsset.test(dest))) continue;
         if (dest.endsWith("/")) dest += "index.html";
@@ -234,7 +228,7 @@ for (const project of projects) {
     const output = path.join(destination, "synced", source);
     if (!(await stat(output)).isFile()) throw new Error(`缺少同步产物：${source}`);
     if (!source.startsWith("preview/")) continue;
-    // Keep links to the original public URL working without publishing daemon-dependent source bytes there.
+    // Keep legacy URLs working while serving only the generated, portable copy.
     const alias = path.join(destination, source.slice("preview/".length));
     const href = encodePath(posix(path.relative(path.dirname(alias), output))).replaceAll("&", "&amp;").replaceAll("'", "&#39;");
     await mkdir(path.dirname(alias), { recursive: true });

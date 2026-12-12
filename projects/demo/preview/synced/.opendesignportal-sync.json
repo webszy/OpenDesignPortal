@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "generated": [],
+  "inplace": [
+    "preview/components/checkbox.html",
+    "preview/components/empty-state.html",
+    "preview/components/primary-button.html",
+    "preview/components/priority-badge.html",
+    "preview/components/progress-card.html",
+    "preview/components/tabbar.html",
+    "preview/components/task-item.html",
+    "preview/screens/add-task.html",
+    "preview/screens/all-tasks.html",
+    "preview/screens/calendar.html",
+    "preview/screens/empty-state.html",
+    "preview/screens/onboarding.html",
+    "preview/screens/settings.html",
+    "preview/screens/task-detail.html",
+    "preview/screens/today.html"
+  ],
+  "files": {}
+}

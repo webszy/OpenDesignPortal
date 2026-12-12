@@ -97,9 +97,12 @@ item('rss-stability','resource','长时进程内存平台期','预热后检查�
   {slopesMiBPerMinute:soaks.map(({count,repeat,postWarmRssSlopeMiBPerMinute})=>({count,repeat,postWarmRssSlopeMiBPerMinute})),
     observation:'Ten-minute process-level samples and a separate post-GC series only. A longer plateau and attribution of process memory remain unverified.'},
   'UNVERIFIED',soakFiles);
-let cli={binding:'UNVERIFIED'};try{cli=await read('opendesign.json');}catch(e){if(e.code!=='ENOENT')throw e;}
-item('OD-binding','Portal','Walk Earn 绑定','Configured ID matches the local project directory',cli,cli.binding,'opendesign.json');
-item('OD-export','Portal','官方 CLI 导出','Export current directory binding to temporary HTML',cli.export,cli.export?.html?'PASS':'UNVERIFIED','opendesign.json');
+// Include historical integration evidence only if that optional check was run.
+try {
+  const cli=await read('opendesign.json');
+  item('OD-binding','Portal','Walk Earn 绑定','Configured ID matches the local project directory',cli,cli.binding,'opendesign.json');
+  item('OD-export','Portal','官方 CLI 导出','Export current directory binding to temporary HTML',cli.export,cli.export?.html?'PASS':'UNVERIFIED','opendesign.json');
+} catch(e) { if(e.code!=='ENOENT')throw e; }
 for(const [id,status,why] of [['gpu-memory','UNVERIFIED','Timed matrix lacks isolated GPU bytes; a separate memory-infra probe reports available process allocator sizes'],['queue-dedup-total','UNVERIFIED','Renderer does not export cumulative cancelled or coalesced job counts; controlled jobBurst and per-scene network, capture and mount counters are separate evidence'],['physical-trackpad','UNVERIFIED','Automated Chrome gestures, no instrumented physical trackpad'],['500-boards','SKIPPED','Optional scale beyond the required 200'],['remote','SKIPPED','Local-only acceptance scope']])item(id,'coverage',id,'See acceptance brief',why,status,null);
 const lod=runs.filter(r=>r.job==='lod');
 await csv('lod-replay.csv',lod.flatMap(r=>r.scenarios.map(s=>({impl:r.impl,repeat:r.repeat,...s}))));

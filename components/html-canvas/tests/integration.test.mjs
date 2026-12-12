@@ -52,6 +52,15 @@ test('Directional overscan uses adjacent layout rows, including below mixed-heig
   assert.deepEqual(ids(run(1,-1).adjacent).slice(0,3).sort(),['0','1','2']);
 });
 
+test('A description footer stays mounted while its fixed caption still intersects the viewport',()=>{
+  const nodes=[{item:{id:'a',x:0,y:0,width:390,height:800,labelHeight:34,footerHeight:44}}];
+  const rows=indexRows(nodes);
+  const zoomed=viewportRange(rows,{panX:0,panY:-450,zoom:0.5},800,200,34,0,1);
+  assert.equal(zoomed.visible.size,1);
+  const gone=viewportRange(rows,{panX:0,panY:-900,zoom:1},800,200,34,0,1);
+  assert.equal(gone.visible.size,0);
+});
+
 test('Indexed visibility agrees with geometric intersection for arbitrary absolute coordinates and zoom',()=>{
   const nodes=Array.from({length:200},(_,i)=>({item:{id:i,x:(i%5)*135-220,y:(i%41)*123-560,width:110+i%50,height:i%31?181:3500,labelHeight:34}}));
   const rows=indexRows(nodes);

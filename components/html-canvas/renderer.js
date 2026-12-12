@@ -6,6 +6,12 @@ export const ARTBOARD_GAP = 64;
 export const ARTBOARD_TITLE_HEIGHT = 28;
 export const ARTBOARD_TITLE_GAP = 6;
 export const ARTBOARD_LABEL_HEIGHT = ARTBOARD_TITLE_HEIGHT + ARTBOARD_TITLE_GAP;
+export const ARTBOARD_DESCRIPTION_LIMIT = 240;
+export const ARTBOARD_DESCRIPTION_GAP = 8;
+export const ARTBOARD_DESCRIPTION_LINE = 18;
+export const ARTBOARD_DESCRIPTION_LINES = 2;
+export const ARTBOARD_DESCRIPTION_HEIGHT = ARTBOARD_DESCRIPTION_LINE * ARTBOARD_DESCRIPTION_LINES;
+export const ARTBOARD_DESCRIPTION_BLOCK = ARTBOARD_DESCRIPTION_GAP + ARTBOARD_DESCRIPTION_HEIGHT;
 export const ARTBOARD_ROW_WIDTH = 2400;
 export const VIEW_PADDING = 48;
 export const MIN_ZOOM = 0.5;
@@ -50,6 +56,15 @@ function boardSize(value, fallback) {
   return Math.round(number);
 }
 
+export function artboardDescription(value) {
+  if (typeof value !== "string") return "";
+  return value.replace(/\s+/g, " ").trim().slice(0, ARTBOARD_DESCRIPTION_LIMIT);
+}
+
+function footerHeightFor(board) {
+  return artboardDescription(board?.description) ? ARTBOARD_DESCRIPTION_BLOCK : 0;
+}
+
 export function layoutArtboards(artboards, columns = 4, rowGap = ARTBOARD_GAP, columnGap = ARTBOARD_GAP) {
   const items = new Array(artboards.length);
   let x = 0;
@@ -62,17 +77,18 @@ export function layoutArtboards(artboards, columns = 4, rowGap = ARTBOARD_GAP, c
     const height = board.height;
     const givenX = Number(board.x);
     const givenY = Number(board.y);
+    const footerHeight = footerHeightFor(board);
     if (Number.isFinite(givenX) && Number.isFinite(givenY)) {
-      items[index] = { id: board.id, x: givenX, y: givenY, width, height, labelHeight: ARTBOARD_LABEL_HEIGHT };
+      items[index] = { id: board.id, x: givenX, y: givenY, width, height, labelHeight: ARTBOARD_LABEL_HEIGHT, footerHeight };
       continue;
     }
-    const block = ARTBOARD_LABEL_HEIGHT + height;
+    const block = ARTBOARD_LABEL_HEIGHT + height + footerHeight;
     if (autoCount > 0 && (columns ? autoCount % columns === 0 : x + width > ARTBOARD_ROW_WIDTH)) {
       x = 0;
       y += rowHeight + rowGap;
       rowHeight = 0;
     }
-    items[index] = { id: board.id, x, y, width, height, labelHeight: ARTBOARD_LABEL_HEIGHT };
+    items[index] = { id: board.id, x, y, width, height, labelHeight: ARTBOARD_LABEL_HEIGHT, footerHeight };
     x += width + columnGap;
     rowHeight = Math.max(rowHeight, block);
     autoCount += 1;
@@ -86,7 +102,7 @@ export function layoutArtboards(artboards, columns = 4, rowGap = ARTBOARD_GAP, c
     minX = Math.min(minX, item.x);
     minY = Math.min(minY, item.y);
     maxX = Math.max(maxX, item.x + item.width);
-    maxY = Math.max(maxY, item.y + item.labelHeight + item.height);
+    maxY = Math.max(maxY, item.y + item.labelHeight + item.height + item.footerHeight);
   }
   return { items, bounds: { minX, minY, maxX, maxY } };
 }
@@ -117,6 +133,19 @@ export function artboardTitleBox(item, view) {
     y: frame.y - ARTBOARD_TITLE_GAP - ARTBOARD_TITLE_HEIGHT,
     width: frame.width,
     height: ARTBOARD_TITLE_HEIGHT,
+  };
+}
+
+// Screen-pixel caption under the frame. The gap and the text keep their CSS size.
+export function artboardDescriptionBox(item, view) {
+  if (!(Number(item?.footerHeight) > 0)) return null;
+  const frame = frameScreenOrigin(item, view);
+  const zoom = view?.zoom > 0 && Number.isFinite(view.zoom) ? view.zoom : 1;
+  return {
+    x: frame.x,
+    y: frame.y + Math.max(0, (Number(item?.height) || 0) * zoom) + ARTBOARD_DESCRIPTION_GAP,
+    width: frame.width,
+    height: ARTBOARD_DESCRIPTION_HEIGHT,
   };
 }
 
@@ -192,9 +221,11 @@ function normalizeArtboards(artboards) {
     if (!id || seenId.has(id)) continue;
     seenId.add(id);
     const name = String(board?.name || src || id).replace(/\s+/g, " ").trim().slice(0, 120) || id;
+    const description = artboardDescription(board?.description);
     const item = {
       id,
       name,
+      ...(description ? { description } : {}),
       src,
       url: drawable ? new URL(src, document.baseURI).href : "",
       version: String(board?.version ?? board?.sourceVersion ?? ""),
@@ -235,6 +266,7 @@ function artboardRecord(node) {
   return {
     id: node.board.id,
     name: node.board.name,
+    ...(node.board.description ? { description: node.board.description } : {}),
     src: node.board.src,
     ...(node.board.version ? { version: node.board.version } : {}),
     width: node.item.width,
@@ -355,6 +387,18 @@ export function createHtmlCanvas(container, artboards, options = {}) {
       offset += width + 4;
     }
     placeTitle(node, Math.max(0, offset - 4));
+    placeDescription(node);
+  }
+
+  function placeDescription(node) {
+    const description = node.caption;
+    if (!description) return;
+    const box = artboardDescriptionBox(node.item, { zoom, panX, panY });
+    if (!box) return;
+    description.style.left = box.x + "px";
+    description.style.top = box.y + "px";
+    description.style.width = box.width + "px";
+    description.style.height = box.height + "px";
   }
 
   function placeTitle(node, reserved) {
@@ -371,6 +415,8 @@ export function createHtmlCanvas(container, artboards, options = {}) {
   function removeChrome(node) {
     node.title?.remove();
     node.title = null;
+    node.caption?.remove();
+    node.caption = null;
     for (const button of node.buttons) { buttonObserver.unobserve(button); button.remove(); }
     node.buttons = [];
   }
@@ -378,6 +424,10 @@ export function createHtmlCanvas(container, artboards, options = {}) {
   function mountActions(node) {
     node.title = createTitle(node.board);
     overlay.append(node.title);
+    if (node.board.description) {
+      node.caption = createDescription(node.board);
+      overlay.append(node.caption);
+    }
     for (const action of actions) {
       let button;
       try { button = action.create(artboardRecord(node)); }
@@ -554,6 +604,30 @@ export function createHtmlCanvas(container, artboards, options = {}) {
     return title;
   }
 
+  function createDescription(board) {
+    const description = document.createElement("div");
+    description.textContent = board.description;
+    description.style.position = "absolute";
+    description.style.boxSizing = "border-box";
+    description.style.margin = "0";
+    description.style.padding = "0";
+    description.style.border = "0";
+    description.style.boxShadow = "none";
+    description.style.height = ARTBOARD_DESCRIPTION_HEIGHT + "px";
+    description.style.font = "400 12px/" + ARTBOARD_DESCRIPTION_LINE + "px ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif";
+    description.style.color = "#71717A";
+    description.style.background = "transparent";
+    description.style.textAlign = "left";
+    description.style.overflow = "hidden";
+    description.style.overflowWrap = "break-word";
+    description.style.display = "-webkit-box";
+    description.style.setProperty("-webkit-box-orient", "vertical");
+    description.style.setProperty("-webkit-line-clamp", String(ARTBOARD_DESCRIPTION_LINES));
+    description.style.setProperty("line-clamp", String(ARTBOARD_DESCRIPTION_LINES));
+    description.style.pointerEvents = "none";
+    return description;
+  }
+
   function rebuild(next, startSession = true) {
     const previous = new Map(nodes.map(node => [node.board.id, node]));
     const normalized = normalizeArtboards(next);
@@ -565,14 +639,14 @@ export function createHtmlCanvas(container, artboards, options = {}) {
       if (old && (old.status !== "error" || board.status === "error") &&
           old.board.url === board.url && old.board.src === board.src && old.board.version === board.version &&
           old.board.width === board.width && old.board.height === board.height) {
-        const metadataChanged = old.board.name !== board.name || old.item.x !== layout.items[index].x || old.item.y !== layout.items[index].y;
+        const metadataChanged = old.board.name !== board.name || old.board.description !== board.description || old.item.x !== layout.items[index].x || old.item.y !== layout.items[index].y || old.item.footerHeight !== layout.items[index].footerHeight;
         old.board = board;
         old.item = layout.items[index];
         if (metadataChanged && visible.delete(old)) removeChrome(old);
         return old;
       }
       if (old) discard(old);
-      return { board, item: layout.items[index], title: null, buttons: [], status: board.status, resourceState: "unmounted" };
+      return { board, item: layout.items[index], title: null, caption: null, buttons: [], status: board.status, resourceState: "unmounted" };
     });
     for (const node of previous.values()) discard(node);
     if (!nodes.some(node => node.item.id === selectedId)) selectedId = nodes[0]?.item.id || "";

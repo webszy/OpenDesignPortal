@@ -53,6 +53,12 @@ function cleanText(value) {
   return String(value ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
 }
 
+// Keep the 240 cap aligned with ARTBOARD_DESCRIPTION_LIMIT in the canvas.
+function cleanDescription(value) {
+  if (typeof value !== "string") return "";
+  return value.replace(/\s+/g, " ").trim().slice(0, 240);
+}
+
 function finiteSize(value) {
   const number = Number(value);
   if (!Number.isFinite(number) || number < 200 || number > 4000) return 0;
@@ -125,6 +131,7 @@ export function pageOverrides(config) {
           typeof note.text === "string" && note.text.trim()
         ).map(({ x, y, text }) => ({ x, y, text: text.trim() })) : [],
         label: cleanText(entry.label || ""),
+        description: cleanDescription(entry.description),
         section: hasSection ? cleanText(entry.group ?? entry.section) : null,
         order: Number.isFinite(order) ? order : index,
         device: DEVICES[device] ? device : "",
@@ -195,9 +202,10 @@ function safeDecode(value) {
 
 function disambiguateLabels(items) {
   const counts = new Map();
-  for (const item of items) counts.set(item.label, (counts.get(item.label) || 0) + 1);
+  const key = item => item.componentSource ? `${item.componentVersion}\0${item.label}` : item.label;
+  for (const item of items) counts.set(key(item), (counts.get(key(item)) || 0) + 1);
   for (const item of items) {
-    if ((counts.get(item.label) || 0) > 1) item.label = `${item.label} (${item.file})`;
+    if (counts.get(key(item)) > 1) item.label = `${item.label} (${item.file})`;
   }
 }
 
@@ -417,6 +425,8 @@ export function buildCatalog(records, specified, pageConfig) {
     const preset = DEVICES[device] || DEVICES.mobile;
     const custom = Boolean(config?.width && config?.height);
     const order = config ? config.order : meta.order;
+    const version = record.page?.componentVersion;
+    const preview = record.file.match(/^components\/v\/(\d+)\/([a-z][a-z0-9-]*)\.html$/);
     catalog[group].push({
       name: record.name,
       file: record.file,
@@ -425,10 +435,13 @@ export function buildCatalog(records, specified, pageConfig) {
       kind: assetKind(extension),
       group,
       section: configuredSection ?? pageSection(record.file),
+      ...(version ? { componentVersion: version } : {}),
+      ...(version && preview?.[1] === version ? { componentSource: `preview/assets/components/v/${version}/${preview[2]}/index.js` } : {}),
       ...(group === "screens" ? { screenGroup: configuredSection ?? "" } : {}),
       order,
       device,
       ...(group === "screens" && config?.annotations.length ? { annotations: config.annotations } : {}),
+      ...(group === "screens" && config?.description ? { description: config.description } : {}),
       configuredSize: custom,
       width: custom ? config.width : preset.width,
       height: custom ? config.height : preset.height,

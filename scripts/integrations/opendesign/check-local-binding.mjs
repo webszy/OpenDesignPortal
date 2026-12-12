@@ -1,9 +1,9 @@
 import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {exportHtmlFile,findProjectIdByDirectory,listProjectFiles,resolveOpenDesignCli,verifyProject} from '../../../scripts/open-design-cli.mjs';
+import {exportHtmlFile,findProjectIdByDirectory,listProjectFiles,resolveOpenDesignCli,verifyProject} from './cli.mjs';
 
-const dir=process.env.CANVAS_ACCEPTANCE_DIR || 'components/html-canvas/benchmark/reports/phase01-03-full-regression';
+const dir=process.env.CANVAS_ACCEPTANCE_DIR || await mkdtemp(join(tmpdir(),'canvas-binding-report-'));
 const project='projects/walk-earn';
 const {openDesignProjectId:id}=JSON.parse(await readFile(join(project,'project.json')));
 const result={id,binding:'UNVERIFIED'};
@@ -27,5 +27,6 @@ finally{
   await mkdir(dir,{recursive:true});await writeFile(join(dir,'opendesign.json'),JSON.stringify(result,null,2)+'\n');
   await rm(temp,{recursive:true,force:true});
 }
+console.log(join(dir,'opendesign.json'));
 console.log(result.binding,'configured project binding',result.export?.html?'verified HTML export':'export unavailable');
 if(result.binding==='FAIL')process.exitCode=1;

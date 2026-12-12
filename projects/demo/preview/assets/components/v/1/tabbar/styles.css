@@ -1,0 +1,41 @@
+odp-tabbar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--odp-tab-gap, 0);
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  height: var(--odp-tab-height, auto);
+  padding: var(--odp-tab-padding, var(--odp-space-sm) 0);
+  border-top: var(--odp-line);
+  background: var(--odp-surface);
+}
+
+odp-tabbar-item {
+  --odp-focus-offset: -2px;
+  display: flex;
+  min-width: 0;
+}
+
+odp-tabbar-item > button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--odp-tab-icon-gap, var(--odp-space-xs));
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--odp-muted);
+}
+
+odp-tabbar > odp-tabbar-item > button {
+  font: var(--odp-tab-font, var(--odp-caption));
+  font-weight: var(--odp-weight);
+}
+
+odp-tabbar[layout="inline"] > odp-tabbar-item > button { flex-direction: row; }
+odp-tabbar-item > button[aria-current] { color: var(--odp-tab-active, var(--odp-primary)); }

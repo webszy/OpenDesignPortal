@@ -1,12 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  ARTBOARD_DESCRIPTION_BLOCK,
+  ARTBOARD_DESCRIPTION_GAP,
+  ARTBOARD_DESCRIPTION_HEIGHT,
+  ARTBOARD_DESCRIPTION_LIMIT,
   ARTBOARD_LABEL_HEIGHT,
   ARTBOARD_TITLE_GAP,
   ARTBOARD_TITLE_HEIGHT,
   MAX_ZOOM,
   MIN_ZOOM,
   artboardActionBox,
+  artboardDescription,
+  artboardDescriptionBox,
   artboardLayers,
   artboardTitleBox,
   fitView,
@@ -110,6 +116,30 @@ test("iframe load distinguishes HTTP error documents, blank frames and missing t
   assert.equal(probe.mock.callCount(), 0);
   assert.equal(await frameLoadStatus(frame(url, 0)), "error");
   assert.equal(probe.mock.callCount(), 1);
+});
+
+test("descriptions reserve space only under screens that have one", () => {
+  const described = layoutArtboards([
+    { id: "a", width: 390, height: 844, description: "  今日任务  " },
+    { id: "b", width: 390, height: 844, description: "   " },
+    { id: "c", width: 390, height: 844 },
+    { id: "d", width: 390, height: 844 },
+    { id: "e", width: 390, height: 844 },
+  ]);
+  assert.equal(described.items[0].footerHeight, ARTBOARD_DESCRIPTION_BLOCK);
+  assert.equal(described.items[1].footerHeight, 0);
+  assert.equal(described.items[4].x, 0);
+  assert.equal(described.items[4].y, ARTBOARD_LABEL_HEIGHT + 844 + ARTBOARD_DESCRIPTION_BLOCK + 64);
+  const view = { zoom: 0.5, panX: 4, panY: 9 };
+  const box = artboardDescriptionBox(described.items[0], view);
+  const frameTop = ARTBOARD_LABEL_HEIGHT * view.zoom + view.panY;
+  assert.equal(box.x, 4);
+  assert.equal(box.y, frameTop + 844 * view.zoom + ARTBOARD_DESCRIPTION_GAP);
+  assert.equal(box.width, 390 * view.zoom);
+  assert.equal(box.height, ARTBOARD_DESCRIPTION_HEIGHT);
+  assert.equal(artboardDescriptionBox(described.items[1], view), null);
+  assert.equal(artboardDescription("x".repeat(300)).length, ARTBOARD_DESCRIPTION_LIMIT);
+  assert.equal(artboardDescription(12), "");
 });
 
 test("title and action stay a fixed screen size on the artboard", () => {

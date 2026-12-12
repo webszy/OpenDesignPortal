@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Empty State · Daylist</title>
+  <link rel="stylesheet" href="../assets/components/v/1/styles.css">
+  <script type="module" src="../assets/components/v/1/index.js"></script>
+  <link rel="stylesheet" href="../assets/daylist.css">
+</head>
+<body class="screen">
+  <header class="status">
+    <span class="status-time">9:41</span>
+    <span class="status-icons" aria-hidden="true">
+      <odp-icon name="signal" size="12"></odp-icon>
+      <odp-icon name="wifi" size="12" stroke-width="1.4"></odp-icon>
+      <odp-icon name="battery" size="12" stroke-width="1"></odp-icon>
+    </span>
+  </header>
+  <main class="screen-body">
+    <p class="kicker">Friday, December 11</p>
+    <h1 class="page-title">Good morning, Alex</h1>
+    <div class="empty-wrap">
+      <section class="empty-block">
+        <img src="../assets/illustrations/empty-today.svg" width="220" height="160" alt="">
+        <h2>Nothing planned today</h2>
+        <p class="empty-copy">Add one task and the day has a clear start.</p>
+        <odp-button size="lg" full-width>Add a task</odp-button>
+      </section>
+    </div>
+  </main>
+  <odp-tabbar active="today" aria-label="Primary">
+    <odp-tabbar-item value="today" icon="today">Today</odp-tabbar-item>
+    <odp-tabbar-item value="tasks" icon="tasks">Tasks</odp-tabbar-item>
+    <odp-tabbar-item value="calendar" icon="calendar">Calendar</odp-tabbar-item>
+    <odp-tabbar-item value="settings" icon="settings">Settings</odp-tabbar-item>
+  </odp-tabbar>
+</body>
+</html>

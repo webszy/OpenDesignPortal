@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
-import {cp, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {once} from 'node:events';
+import {existsSync} from 'node:fs';
+import {cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
+import {createServer} from 'node:net';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {unstable_dev} from 'wrangler';
 import {openBrowser} from './browser.mjs';
+import {buildPortalFixture, withStaticPreview} from '../../../scripts/tests/portal-fixture.mjs';
 
 // The second project exists only in the temporary asset binding for this test.
 async function fixtureAssets(root) {
@@ -36,19 +40,34 @@ const tests=[];
 async function test(id,expected,fn){
   try{const actual=await fn();tests.push({id,expected,actual,status:'PASS'});}
   catch(e){tests.push({id,expected,actual:e.message.slice(0,1200),status:'FAIL'});}
-  console.log(tests.at(-1).status,id);
+  const result=tests.at(-1);
+  console.log(result.status,id,result.status==='FAIL'?result.actual:'');
 }
-const temp=await mkdtemp(join(tmpdir(),'canvas-portal-'));
+const temp=await realpath(await mkdtemp(join(tmpdir(),'canvas-portal-')));
+const walkEarn=existsSync('dist/walk-earn/index.html');
+const slug=walkEarn?'walk-earn':'canvas-sample';
+const root=walkEarn?process.cwd():temp;
+const groupCount=walkEarn?11:3;
+console.log(walkEarn?'Walk Earn project':'Temporary projects built from the local scaffold');
 let browser,worker;
 try {
-  const assets=await fixtureAssets(temp);
+  const assets=walkEarn?await fixtureAssets(temp):await buildPortalFixture(temp,slug);
+  // Wrangler's experimental dev API can hang if the host denies loopback.
+  const probe=createServer().listen(0,'127.0.0.1');
+  await once(probe,'listening');
+  probe.close();
   const password=randomBytes(24).toString('hex');
-  worker=await unstable_dev('worker/entry.js',{config:'wrangler.jsonc',local:true,ip:'127.0.0.1',port:0,inspectorPort:0,assets,
+  worker=await unstable_dev(join(root,'worker/entry.js'),{config:join(root,'wrangler.jsonc'),local:true,ip:'127.0.0.1',port:0,inspectorPort:0,assets,
     persist:false,logLevel:'error',vars:{PORTAL_PASSWORD:password,SHARE_SECRET:randomBytes(32).toString('hex'),SESSION_SECRET:randomBytes(32).toString('hex')},
     experimental:{disableExperimentalWarning:true,disableDevRegistry:true,watch:false,liveReload:false}});
   const origin=`http://127.0.0.1:${worker.port}`;
   browser=await openBrowser();const context=await browser.newContext({viewport:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write']});
   const page=await context.newPage();page.setDefaultTimeout(8000);const errors=[];
+  const allowedOrigins=new Set([origin]);
+  if (!walkEarn) context.on('request',request=>{
+    const url=new URL(request.url());
+    if (/^https?:$/.test(url.protocol)&&!allowedOrigins.has(url.origin)) errors.push(`Unexpected request to ${url.origin}`);
+  });
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
     window.loadingTotals=[];let begin=0,active=null;
@@ -75,27 +94,28 @@ try {
       requestAnimationFrame(check);
     },true);
   });
-  await context.request.post(origin+'/__portal/login',{form:{password,next:'/walk-earn/'}});
+  const login=await context.request.post(origin+'/__portal/login',{form:{password,next:`/${slug}/`},maxRedirects:0});
+  assert.equal(login.status(),303);
   const boards=()=>page.locator('html-canvas').evaluate(v=>v.getArtboards());
   const ready=()=>page.waitForFunction(()=>{const v=document.querySelector('html-canvas');const s=v?.getStats();return s?.entries>0&&s.entries===v.getArtboards().length&&!s.pending&&!document.querySelector('#screens-loading').checkVisibility();},null,{timeout:18000});
   const group=name=>page.locator('.screen-group').filter({has:page.locator('.group-name',{hasText:new RegExp('^'+name+'$','i')})});
-  await test('discovery','Authenticated home discovers the real Walk Earn project and unsigned guest requests are protected',async()=>{
-    await page.goto(origin);const link=page.locator('a[href="walk-earn/"]');await link.waitFor();
+  await test('discovery',`Authenticated home discovers ${slug} and unsigned guest requests are protected`,async()=>{
+    await page.goto(origin);const link=page.locator(`a[href="${slug}/"]`);await link.waitFor();
     const guest=await browser.newContext();
     try{
-      const response=await guest.request.get(origin+'/walk-earn/screens/home.html',{maxRedirects:0});
-      assert.ok([302,303,307,401,403].includes(response.status()),`Guest status ${response.status()}`);
+      const response=await guest.request.get(`${origin}/${slug}/screens/home.html`,{maxRedirects:0});
+      assert.equal(response.status(),401);
       const manifest=await context.request.get(origin+'/assets/portal.webmanifest');assert.equal(manifest.status(),200);
       const name=(await manifest.json()).name;assert.ok(name);
-      const label=await link.innerText();assert.ok(label.includes('走路赚钱 App'));await link.click();await ready();
+      const label=await link.innerText();assert.ok(label.includes(walkEarn?'走路赚钱 App':'Canvas Sample'));await link.click();await ready();
       assert.equal(await page.locator('#tab-screens').getAttribute('aria-selected'),'true');return {label,guestStatus:response.status(),manifest:name};
     }finally{await guest.close();}
   });
-  await page.goto(origin+'/walk-earn/#screens');await ready();
-  await test('groups','Walk Earn default group, all 11 groups, 12 boards, both Home versions and clickable actions',async()=>{
+  await page.goto(`${origin}/${slug}/#screens`);await ready();
+  await test('groups',`${slug} default group, all ${groupCount} groups, both Home versions and clickable actions`,async()=>{
     const buttons=page.locator('.screen-group');const summary=[];
-    assert.equal(await buttons.count(),11);assert.equal((await boards())[0].id,'screens/开屏页.html');
-    for(let i=0;i<11;i++){
+    assert.equal(await buttons.count(),groupCount);assert.equal((await boards())[0].id,walkEarn?'screens/开屏页.html':'screens/first.html');
+    for(let i=0;i<groupCount;i++){
       const button=buttons.nth(i);await button.click();await ready();
       const expected=Number(await button.locator('.group-count').innerText());const ids=(await boards()).map(b=>b.id);
       const stats=await page.locator('html-canvas').evaluate(v=>v.getStats());assert.equal(ids.length,expected);assert.equal(stats.activeIframes+stats.fallbacks,0);
@@ -109,12 +129,12 @@ try {
       if(groupId==='home'&&process.env.CANVAS_PORTAL_RESULTS){
         const shots=join(dirname(process.env.CANVAS_PORTAL_RESULTS),'screenshots');
         await mkdir(shots,{recursive:true});
-        await page.locator('#stage').screenshot({path:join(shots,'walk-earn-home.png')});
+        await page.locator('#stage').screenshot({path:join(shots,`${slug}-home.png`)});
       }
     }
-    assert.equal(summary.flatMap(s=>s.ids).length,12);assert.deepEqual(summary.find(s=>s.group==='home').ids.sort(),['screens/home.html','screens/home_v2.html']);return summary;
+    assert.equal(summary.flatMap(s=>s.ids).length,groupCount+1);assert.deepEqual(summary.find(s=>s.group==='home').ids.sort(),['screens/home.html','screens/home_v2.html']);return summary;
   });
-  let release;const held=new Promise(r=>release=r);const pattern='**/walk-earn/screens/home_v2.html';
+  let release;const held=new Promise(r=>release=r);const pattern=`**/${slug}/screens/home_v2.html`;
   await page.route(pattern,async route=>{await held;await route.continue().catch(()=>{});});
   await group('home').click();
   try{
@@ -133,7 +153,30 @@ try {
       const original=await page.locator('#open-toolbar').getAttribute('data-href');assert.equal(url.pathname,new URL(original,page.url()).pathname);assert.ok(url.searchParams.has('share')&&text.includes(url.href));
       await page.locator('#prompt-copy').click();await page.waitForFunction(()=>document.querySelector('#prompt-copy').textContent==='Copied');assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),text);
       await page.locator('#prompt-copy-url').click();await page.waitForFunction(()=>document.querySelector('#prompt-copy-url').textContent==='Copied');assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),url.href);
-      const anonymous=await browser.newContext();try{const response=await anonymous.request.get(url.href);assert.equal(response.status(),200);const source=await readFile(join(assets,decodeURIComponent(url.pathname)),'utf8');assert.equal(await response.text(),source);}finally{await anonymous.close();}return {originalPath:url.pathname,clipboard:true};
+      const anonymous=await browser.newContext();
+      try {
+        const response=await anonymous.request.get(url.href);assert.equal(response.status(),200);
+        const source=await readFile(join(assets,decodeURIComponent(url.pathname)),'utf8');
+        assert.equal(await response.text(),source);
+        if (!walkEarn) {
+          assert.ok(text.includes(`projects/${slug}/preview/assets/components/v/1/index.js`));
+          const shared=await anonymous.newPage();
+          shared.setDefaultTimeout(8000);
+          shared.on('pageerror',error=>errors.push(error.message));
+          await shared.goto(url.href);
+          const action=shared.locator('odp-button > button');
+          await action.waitFor();
+          assert.equal(await action.evaluate(button=>getComputedStyle(button).backgroundColor),'rgb(37, 99, 235)');
+          assert.equal(await action.locator('odp-icon svg').count(),1);
+          for(const file of ['components/v/1/button.html','components/v/1/preview.js','components/v/1/preview.css']){
+            assert.equal((await anonymous.request.get(`${origin}/${slug}/${file}${url.search}`)).status(),401);
+          }
+        }
+        for (const file of ['screens/home_v2.html','prd/v1.0/index.html','components/button.html','prototypes/index.html']) {
+          assert.equal((await anonymous.request.get(`${origin}/${slug}/${file}${url.search}`)).status(),401);
+        }
+      } finally {await anonymous.close();}
+      return {originalPath:url.pathname,clipboard:true};
     }finally{await page.locator('#prompt-close').click();}
   });
   await test('camera','Real drag, wheel zoom, reset and Fit All emit the expected camera state',async()=>{
@@ -189,6 +232,7 @@ try {
   for(const category of ['prd','prototypes','components','app-store','google-play','ads'])await test('tab-'+category,'Open category and validate its catalog content or empty state',async()=>{
     await page.locator('#tab-'+category).click();assert.equal(await page.locator('#tab-'+category).getAttribute('aria-selected'),'true');assert.equal(await page.locator('html-canvas').count(),0);
     const count=await page.evaluate(k=>JSON.parse(document.querySelector('#opendesignportal-catalog').textContent)[k].length,category);
+    if (!walkEarn && ['prd','prototypes','components'].includes(category)) assert.ok(count>0);
     if(!count){assert.ok(await page.locator('#stage .empty-state').isVisible());return {count};}
     if(category==='prototypes')assert.equal(await page.locator('#stage iframe').count(),1);
     if(category==='components'){
@@ -201,16 +245,19 @@ try {
     }
     const frame=page.locator('#stage iframe').first();await frame.waitFor({state:'attached'});await page.waitForFunction(()=>{const d=document.querySelector('#stage iframe')?.contentDocument;return d?.URL!=='about:blank'&&d?.body?.childElementCount>0;});return {count,src:await frame.getAttribute('src')};
   });
-  await test('prd-versions','Switch both real PRD versions and read the corresponding document',async()=>{
+  await test('prd-versions','Switch PRD versions and read the corresponding document',async()=>{
     await page.locator('#tab-prd').click();
     const versions=await page.locator('.prd-version-option').evaluateAll(all=>all.map(b=>b.dataset.id));
     assert.ok(versions.length>=2);
     for(const id of versions){
-      await page.locator('#prd-version-button').click();await page.locator('.prd-version-option').filter({has:page.getByText(id,{exact:true})}).click();
-      await page.waitForFunction(id=>{const d=document.querySelector('.prd-frame')?.contentDocument;return d?.URL.includes('/'+id+'/')&&d.body?.innerText.length>100;},id);
+      await page.locator('#prd-version-button').click();await page.locator(`.prd-version-option[data-id="${id}"]`).click();
+      await page.waitForFunction(({id,walkEarn})=>{
+        const d=document.querySelector('.prd-frame')?.contentDocument;
+        return d?.URL.includes('/'+id+'/')&&(walkEarn?d.body?.innerText.length>100:d.body?.innerText===`Requirements ${id}`);
+      },{id,walkEarn});
     }return versions;
   });
-  await test('projectSwitch','Leave a capturing Walk Earn group and load a second project with overlapping IDs through the Portal index',async()=>{
+  await test('projectSwitch','Leave a capturing group and load a second project with overlapping IDs through the Portal index',async()=>{
     await page.locator('#tab-screens').click();await group('home').click();await ready();await page.evaluate(()=>{const v=document.querySelector('html-canvas');v.refreshArtboard('screens/home.html');});await page.waitForFunction(()=>!!document.querySelector('html-canvas iframe'));
     await page.locator('a.brand').click();await page.locator('a[href="canvas-qa/"]').click();await ready();assert.equal((await boards())[0].name,'QA temporary board');
     const rgba=await page.locator('html-canvas canvas[aria-label]').evaluate(c=>{const ctx=c.getContext('2d');return [...ctx.getImageData(c.width/2,c.height/2,1,1).data];});assert.deepEqual(rgba,[24,151,106,255]);return {secondProject:'temporary fixture',rgba};
@@ -234,15 +281,30 @@ try {
     const fallback=await context.newPage();fallback.on('pageerror',e=>errors.push(e.message));
     try {
       await fallback.addInitScript(()=>{HTMLCanvasElement.prototype.requestPaint=undefined;});
-      await fallback.goto(origin+'/walk-earn/#screens');
+      await fallback.goto(`${origin}/${slug}/#screens`);
       await fallback.waitForFunction(()=>document.querySelector('.fallback-card iframe')?.contentDocument?.body?.childElementCount>0 && document.querySelector('#screens-loading').hidden);
       assert.equal(await fallback.locator('html-canvas').count(),0);assert.equal(await fallback.locator('.fallback-card iframe').count(),1);
       return {iframeCount:1,group:await fallback.locator('.screen-group[aria-current]').getAttribute('data-group')};
     } finally {await fallback.close();}
   });
+  if (!walkEarn) await test('static-prompt','Copy project instructions from local preview without issuing a signed URL',()=>
+    withStaticPreview(root,async base=>{
+      allowedOrigins.add(new URL(base).origin);
+      await page.goto(`${base}${slug}/#screens`);await ready();
+      await page.locator('.screen-prompt-button').first().click();
+      await page.locator('#prompt-copy').click();
+      await page.waitForFunction(()=>document.querySelector('#prompt-copy').textContent==='Copied');
+      const text=await page.locator('#prompt-text').inputValue();
+      assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),text);
+      assert.ok(text.includes(`projects/${slug}/preview/screens/first.html`));
+      assert.ok(text.includes('npm run dev:static'));
+      assert.ok(!text.includes('?share=')&&!text.includes(base));
+      assert.ok(await page.locator('#prompt-copy-url').isDisabled());
+      return {clipboard:true,share:false};
+    }));
   await test('errors','No uncaught runtime exceptions across Portal scenarios',()=>{assert.deepEqual(errors,[]);return errors;});
 } finally {
-  await writeFile(process.env.CANVAS_PORTAL_RESULTS||'canvas-portal.json',JSON.stringify({browser:browser?.version(),tests},null,2)+'\n');
+  await writeFile(process.env.CANVAS_PORTAL_RESULTS||'canvas-portal.json',JSON.stringify({project:slug,browser:browser?.version(),tests},null,2)+'\n');
   try{await browser?.close();}finally{try{await worker?.stop();}finally{await rm(temp,{recursive:true,force:true});}}
 }
 if(tests.some(t=>t.status!=='PASS'))process.exitCode=1;

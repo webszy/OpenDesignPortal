@@ -1,8 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildCatalog, buildPrdEntries, buildPrdVersions, comparePrdVersions, missingPageConfig, normalizeSpecified, pickDefault, pickPrdEntry, readableLabel } from "../catalog.mjs";
+import { componentVersion } from "../preview-files.mjs";
 
 const record = (file, title = "", name = file) => ({ file, name, title });
+
+test("versioned components follow explicit module references and reject mixed previews", () => {
+  const script = '<script type="module" src="../../assets/components/v/3/index.js"></script>';
+  const screen = "screens/group/home.html";
+  assert.equal(componentVersion(screen, script), "3");
+  assert.equal(componentVersion(screen, '<a href="../../assets/components/v/3/index.js">Source</a>'), "");
+  assert.equal(componentVersion(screen, "<p>assets/components/v/1/index.js</p>"), "");
+  assert.equal(componentVersion("synced/" + screen, script), "");
+  assert.throws(() => componentVersion(screen, script + '<link rel="stylesheet" href="../../assets/components/v/1/styles.css">'), /版本不一致/);
+  assert.throws(() => componentVersion("components/v/1/sample.html", script.replace("../../", "../../../")), /版本不一致/);
+});
 
 test("readable labels prefer the document title, then a filename", () => {
   assert.equal(readableLabel("screens/home.html", "App 首页"), "App 首页");
@@ -65,6 +77,28 @@ test("pages keep screens and prototypes apart and honor project order", () => {
   assert.equal(catalog.prototype, null);
   assert.equal(catalog.prototypes[0].section, "");
   assert.equal(catalog.components[0].group, "components");
+});
+
+test("screen descriptions are trimmed and stay on screens", () => {
+  const long = "说明".repeat(200);
+  const catalog = buildCatalog([
+    record("screens/today.html", "Today"),
+    record("screens/settings.html", "Settings"),
+    record("components/card.html", "Card"),
+  ], "", {
+    screens: [
+      { file: "screens/today.html", description: "  把今天要做的事放在一处。 \n 下一句  " },
+      { file: "screens/settings.html", description: "   " },
+    ],
+    components: [{ file: "components/card.html", description: long }],
+  });
+  assert.equal(catalog.screens.find((item) => item.file === "screens/today.html").description, "把今天要做的事放在一处。 下一句");
+  assert.equal(Object.hasOwn(catalog.screens.find((item) => item.file === "screens/settings.html"), "description"), false);
+  assert.equal(Object.hasOwn(catalog.components[0], "description"), false);
+  const clipped = buildCatalog([record("screens/today.html")], "", {
+    screens: [{ file: "screens/today.html", description: long }],
+  });
+  assert.equal(clipped.screens[0].description.length, 240);
 });
 
 test("file meta yields to the project page config", () => {

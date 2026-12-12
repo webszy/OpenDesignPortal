@@ -1,0 +1,52 @@
+body {
+  margin: 0;
+  color: var(--odp-text);
+  font: var(--odp-body);
+}
+
+main {
+  display: grid;
+  gap: var(--odp-space-md);
+  padding: var(--odp-space-md);
+  background: var(--odp-surface);
+  border-radius: var(--odp-radius);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--odp-space-sm);
+}
+
+.row > small, figcaption, output {
+  color: var(--odp-muted);
+  font: var(--odp-caption);
+}
+
+.row > small {
+  width: 100%;
+  font-weight: var(--odp-weight);
+}
+
+#icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: var(--odp-space-md) 0;
+}
+
+figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--odp-space-xs);
+}
+
+.modal-example {
+  height: 300px;
+  place-content: center;
+  justify-items: center;
+}
+
+.navigation { padding-inline: 0; }
+.navigation output { text-align: center; }

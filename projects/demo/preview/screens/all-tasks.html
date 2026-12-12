@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>All Tasks · Daylist</title>
+  <link rel="stylesheet" href="../assets/components/v/1/styles.css">
+  <script type="module" src="../assets/components/v/1/index.js"></script>
+  <link rel="stylesheet" href="../assets/daylist.css">
+</head>
+<body class="screen">
+  <header class="status">
+    <span class="status-time">9:41</span>
+    <span class="status-icons" aria-hidden="true">
+      <odp-icon name="signal" size="12"></odp-icon>
+      <odp-icon name="wifi" size="12" stroke-width="1.4"></odp-icon>
+      <odp-icon name="battery" size="12" stroke-width="1"></odp-icon>
+    </span>
+  </header>
+  <main class="screen-body">
+    <h1 class="page-title">All Tasks</h1>
+    <label class="search">
+      <odp-icon name="search" size="18"></odp-icon>
+      <input type="search" placeholder="Search tasks" aria-label="Search tasks">
+    </label>
+    <div class="segment" role="tablist" aria-label="Filter tasks">
+      <button class="is-on" type="button">All</button>
+      <button type="button">Pending</button>
+      <button type="button">Completed</button>
+    </div>
+    <h2 class="section-label">Today</h2>
+    <div class="stack"><article class="task">
+        <span class="check"></span>
+        <div class="task-copy">
+          <p class="task-title">Review the product brief</p>
+          <p class="task-meta">10:30 AM · Work</p>
+        </div>
+        <span class="badge badge-high">High</span>
+      </article>
+<article class="task">
+        <span class="check"></span>
+        <div class="task-copy">
+          <p class="task-title">Buy groceries for dinner</p>
+          <p class="task-meta">5:00 PM · Home</p>
+        </div>
+        <span class="badge badge-medium">Medium</span>
+      </article></div>
+    <h2 class="section-label">Tomorrow</h2>
+    <div class="stack"><article class="task">
+        <span class="check"></span>
+        <div class="task-copy">
+          <p class="task-title">Prepare weekly notes</p>
+          <p class="task-meta">9:00 AM · Work</p>
+        </div>
+        <span class="badge badge-medium">Medium</span>
+      </article>
+<article class="task">
+        <span class="check"></span>
+        <div class="task-copy">
+          <p class="task-title">Book a dentist appointment</p>
+          <p class="task-meta">Personal</p>
+        </div>
+        <span class="badge badge-low">Low</span>
+      </article></div>
+    <h2 class="section-label">Next week</h2>
+    <div class="stack"><article class="task">
+        <span class="check"></span>
+        <div class="task-copy">
+          <p class="task-title">Plan the Saturday hike</p>
+          <p class="task-meta">Dec 18 · Personal</p>
+        </div>
+        <span class="badge badge-low">Low</span>
+      </article></div>
+  </main>
+  <odp-tabbar active="tasks" aria-label="Primary">
+    <odp-tabbar-item value="today" icon="today">Today</odp-tabbar-item>
+    <odp-tabbar-item value="tasks" icon="tasks">Tasks</odp-tabbar-item>
+    <odp-tabbar-item value="calendar" icon="calendar">Calendar</odp-tabbar-item>
+    <odp-tabbar-item value="settings" icon="settings">Settings</odp-tabbar-item>
+  </odp-tabbar>
+</body>
+</html>

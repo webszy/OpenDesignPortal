@@ -136,12 +136,12 @@ export const encodePath = rel => rel.split("/").map(encodeURIComponent).join("/"
 export function resolveRef(file, { url, base, owner = file }) {
   const raw = url.trim();
   if (!raw || raw.startsWith("#") || raw.startsWith("?") || /^(?:data|about|mailto|tel|javascript):/i.test(raw)) return {};
-  if (/^blob:/i.test(raw)) return { daemon: true };
+  if (/^blob:/i.test(raw)) return { localOnly: true };
   const source = new URL(prefix + encodePath(owner), origin);
   const target = new URL(raw, base ? new URL(base, source) : source);
   if (target.origin !== origin) {
-    const daemon = target.protocol === "file:" || /^(localhost|127(?:\.\d+){3}|\[::1\])$/i.test(target.hostname);
-    return { external: true, daemon };
+    const localOnly = target.protocol === "file:" || /^(localhost|127(?:\.\d+){3}|\[::1\])$/i.test(target.hostname);
+    return { external: true, localOnly };
   }
   if (raw.startsWith("/") || base?.startsWith("/")) return { absolute: decodeURIComponent(target.pathname) };
   if (!target.pathname.startsWith(prefix)) throw new Error(`${file} 的引用超出项目：${raw}`);
@@ -149,4 +149,22 @@ export function resolveRef(file, { url, base, owner = file }) {
   if (!rel || rel.endsWith("/")) rel += "index.html";
   if (!publicPath(rel)) throw new Error(`${file} 引用了受保护的路径：${rel}`);
   return { rel };
+}
+
+export function componentVersion(file, html) {
+  if (file.startsWith("synced/") || !html.includes("assets/components/v/")) return "";
+  const versions = new Set();
+  let entry = "";
+  for (const ref of references(file, html)) {
+    if (ref.navigation || !ref.url.includes("assets/components/v/")) continue;
+    const { rel } = resolveRef(file, ref);
+    const match = rel?.match(/^assets\/components\/v\/(\d+)\/(index\.js|styles\.css|tokens\.css)$/);
+    if (!match) continue;
+    versions.add(match[1]);
+    if (match[2] === "index.js") entry = match[1];
+  }
+  const preview = file.match(/^components\/v\/(\d+)\//);
+  if (preview) versions.add(preview[1]);
+  if (versions.size > 1) throw new Error(`${file} 的组件版本不一致：${[...versions].join(", ")}`);
+  return entry;
 }

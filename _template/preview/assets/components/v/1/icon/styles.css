@@ -1,0 +1,17 @@
+odp-icon {
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+  color: var(--odp-icon-color, inherit);
+}
+
+odp-icon > svg {
+  display: block;
+  height: var(--odp-icon-size);
+  width: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--odp-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

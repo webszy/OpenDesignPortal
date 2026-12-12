@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Add Task · Daylist</title>
+  <link rel="stylesheet" href="../assets/components/v/1/styles.css">
+  <script type="module" src="../assets/components/v/1/index.js"></script>
+  <link rel="stylesheet" href="../assets/daylist.css">
+</head>
+<body class="screen">
+  <header class="status">
+    <span class="status-time">9:41</span>
+    <span class="status-icons" aria-hidden="true">
+      <odp-icon name="signal" size="12"></odp-icon>
+      <odp-icon name="wifi" size="12" stroke-width="1.4"></odp-icon>
+      <odp-icon name="battery" size="12" stroke-width="1"></odp-icon>
+    </span>
+  </header>
+  <main class="screen-body">
+    <div class="nav">
+      <odp-button variant="ghost">Cancel</odp-button>
+      <span class="nav-title">New Task</span>
+      <span style="width:62px"></span>
+    </div>
+    <p class="field-label">Title</p>
+    <div class="field">Prepare weekly notes</div>
+    <p class="field-label">Notes</p>
+    <div class="field notes">Collect open questions and outline Monday’s plan.</div>
+    <p class="field-label">Due</p>
+    <div class="field due-value"><span>Tomorrow, 9:00 AM</span><odp-icon name="next" size="16"></odp-icon></div>
+    <p class="field-label">Priority</p>
+    <div class="chip-row">
+      <button class="chip" type="button">High</button>
+      <button class="chip is-on" type="button">Medium</button>
+      <button class="chip" type="button">Low</button>
+    </div>
+    <p class="field-label">Category</p>
+    <div class="chip-row">
+      <button class="chip is-on" type="button">Work</button>
+      <button class="chip" type="button">Personal</button>
+      <button class="chip" type="button">Home</button>
+      <button class="chip" type="button">Design</button>
+    </div>
+    <div style="flex:1"></div>
+    <odp-button size="lg" full-width style="margin-bottom:12px">Create Task</odp-button>
+  </main>
+  <div style="height:21px;position:relative"><span class="home-bar" aria-hidden="true"></span></div>
+</body>
+</html>

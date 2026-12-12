@@ -61,6 +61,7 @@
   src: "./screens/home.html",
   width: 390,
   height: 844,
+  description: "Optional caption shown under this screen.",
   x: 0,
   y: 0
 }
@@ -70,10 +71,11 @@
 | --- | --- |
 | `id` | 稳定标识。省略时用 `src`。重复的 `id` 会丢掉后面一条。 |
 | `name` | 画在页面上方的名称。 |
+| `description` | 可选。画在页面下方，12px，最多两行，超出省略。空白会折叠，超过 240 个字符会截断。空字符串不占高度。字号不随缩放改变，平移时跟着页面走。 |
 | `src` | 同源相对地址。允许 `./` 开头。拒绝绝对 URL、`//`、以 `/` 开头的路径、`..` 和查询串。 |
 | `version` / `sourceVersion` | 可选的内容版本，例如构建摘要。相同地址的 HTML、字体、样式或图片发生变化后，宿主可以更新版本或显式刷新。 |
 | `width` / `height` | CSS 像素。小于 200 或大于 4000 时分别回退到 390 和 844。 |
-| `x` / `y` | 可选。两个都是有限数字时按给定坐标放置。自动布局间距 64px。默认每行 4 个，可配置 `columns`、`rowGap` 和 `columnGap`。名称栏高 28px，与页面间隔 6px，布局为这两项留出 34px。自动排列从原点开始，不绕开已经写了坐标的画板。 |
+| `x` / `y` | 可选。两个都是有限数字时按给定坐标放置。自动布局间距 64px。默认每行 4 个，可配置 `columns`、`rowGap` 和 `columnGap`。名称栏高 28px，与页面间隔 6px，布局为这两项留出 34px。有说明时，页面下方再留出 8px 间隔和 36px 文字区。自动排列从原点开始，不绕开已经写了坐标的画板。 |
 
 `src` 无法通过检查时状态为 `error`，画板内显示加载错误。
 
@@ -84,7 +86,7 @@
 | 方法 | 行为 |
 | --- | --- |
 | `setArtboards(artboards)` | 按 ID 对齐画板。源、内容版本和渲染尺寸相同的画板复用已有缓存。用户还没拖动或缩放时会重新 Fit。 |
-| `getArtboards()` | 返回副本：`id`、`name`、`src`、`width`、`height`、`x`、`y`、`status`、`resourceState`。`status` 是 `loading`、`ready` 或 `error`。 |
+| `getArtboards()` | 返回副本：`id`、`name`、`src`、`width`、`height`、`x`、`y`、`status`、`resourceState`。有说明时带 `description`。`status` 是 `loading`、`ready` 或 `error`。 |
 | `fitWidth()` | 根据布局宽度适配可用空间并回到顶部。初始视图使用此模式。 |
 | `setLayout(options)` | 更新列数、间距及 `overscanRows`。保留有效的内容位图。 |
 | `fitAll()` | 按全部画板及标题的边界适配当前容器，通常四周至少留 48px，最高放大到 3 倍。需要总览时可以缩到 0.5 倍以下。 |
@@ -109,7 +111,7 @@
 
 宿主可用这些事件显示首次加载层。滚动进入未缓存区域时，组件在设计页位置绘制静态骨架，同时在对应标题上标记 `aria-busy`。替换画板或调用 `destroy()` 会结束上一轮加载，旧的 iframe 回调不会再改进度。
 
-`renderer.js` 的 `createHtmlCanvas(container, artboards, options)` 返回同样的操作，外加 `canvas`。`options` 可以带 `selectedId`、`ariaLabel`、`onViewChange`、`onStatus`、`onLoadingStart`、`onLoadingProgress`、`onReady`、`onError` 和 `actions`。加载回调的参数与上表事件的 `detail` 相同。`actions` 的形状与 `setActions()` 相同。`supportsHtmlInCanvas()` 用于在创建前判断 API。布局函数 `layoutArtboards`、`artboardTitleBox`、`artboardActionBox`、`fitView`、`resetView`、`zoomAt` 不依赖 DOM。名称文字保持 13px，操作按钮保持传入的 CSS 尺寸。平移时两者跟着页面走，缩放不改变它们的屏幕尺寸。按钮右边缘对齐页面，并在名称栏里垂直居中。
+`renderer.js` 的 `createHtmlCanvas(container, artboards, options)` 返回同样的操作，外加 `canvas`。`options` 可以带 `selectedId`、`ariaLabel`、`onViewChange`、`onStatus`、`onLoadingStart`、`onLoadingProgress`、`onReady`、`onError` 和 `actions`。加载回调的参数与上表事件的 `detail` 相同。`actions` 的形状与 `setActions()` 相同。`supportsHtmlInCanvas()` 用于在创建前判断 API。布局函数 `layoutArtboards`、`artboardTitleBox`、`artboardDescriptionBox`、`artboardActionBox`、`fitView`、`resetView`、`zoomAt` 不依赖 DOM。名称文字保持 13px，说明文字保持 12px，操作按钮保持传入的 CSS 尺寸。平移时它们跟着页面走，缩放不改变它们的屏幕尺寸。按钮右边缘对齐页面，并在名称栏里垂直居中。说明左边缘对齐页面，位于页面下沿 8px 处。 |
 
 ### 连续滚动和虚拟化
 

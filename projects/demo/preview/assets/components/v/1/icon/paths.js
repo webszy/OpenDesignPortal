@@ -1,0 +1,32 @@
+export const paths = {
+  today: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>',
+  tasks: '<path d="M9 7h10M9 12h10M9 17h10"/><g fill="currentColor" stroke="none"><circle cx="4.6" cy="7" r="1"/><circle cx="4.6" cy="12" r="1"/><circle cx="4.6" cy="17" r="1"/></g>',
+  calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5V7M16 3.5V7M4 10h16"/>',
+  bell: '<path d="M6 16h12l-1.2-2.1V10a4.8 4.8 0 0 0-9.6 0v3.9L6 16z"/><path d="M10 16a2 2 0 0 0 4 0"/>',
+  appearance: '<circle cx="12" cy="12" r="3.2"/><path d="M12 4.5v1.8M12 17.7v1.8M4.5 12h1.8M17.7 12h1.8M6.4 6.4l1.3 1.3M16.3 16.3l1.3 1.3M17.6 6.4l-1.3 1.3M7.7 16.3l-1.3 1.3"/>',
+  globe: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.2 2.4 3.2 5.1 3.2 8s-1 5.6-3.2 8c-2.2-2.4-3.2-5.1-3.2-8s1-5.6 3.2-8z"/>',
+  info: '<circle cx="12" cy="12" r="8"/><path d="M12 11.2v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/>',
+  back: '<path d="M15 6 9 12l6 6"/>',
+  previous: '<path d="m14 7-5 5 5 5"/>',
+  forward: '<path d="m10 7 5 5-5 5"/>',
+  signal: '<g stroke="none" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx=".6"/><rect x="4.5" y="5" width="3" height="7" rx=".6"/><rect x="9" y="2.5" width="3" height="9.5" rx=".6"/><rect x="13.5" y="0" width="3" height="12" rx=".6"/></g>',
+  wifi: '<path d="M1.2 4.4C3.3 2.4 5.5 1.4 8 1.4s4.7 1 6.8 3"/><path d="M3.3 6.8c1.2-1.1 2.8-1.7 4.7-1.7s3.5.6 4.7 1.7"/><path d="M5.5 9.1c.6-.5 1.5-.8 2.5-.8s1.9.3 2.5.8"/><circle cx="8" cy="11" r=".8" fill="currentColor" stroke="none"/>',
+  battery: '<rect x=".6" y=".6" width="21" height="10.8" rx="2.4" stroke-opacity=".35"/><g stroke="none" fill="currentColor"><rect x="2" y="2" width="16" height="8" rx="1.2"/><path d="M23 4.2v3.6c.8-.3 1.3-1 1.3-1.8S23.8 4.5 23 4.2z" fill-opacity=".45"/></g>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 3.5 3.5"/>',
+  settings: '<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.25"/><circle cx="15" cy="16" r="2.25"/>',
+  home: '<path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  next: '<path d="m9 6 6 6-6 6"/>',
+  check: '<path d="M2.2 6.2 4.7 8.7 9.8 3.4"/>',
+  delete: '<path d="M5 7h14M9 7V5h6v2M7 7l.8 12h8.4L17 7"/>',
+  unknown: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.83c-1 .4-1 1.17-1 2.17M12 17h.01"/>',
+};
+
+export const viewBoxes = {
+  signal: "0 0 17 12",
+  wifi: "0 0 16 12",
+  battery: "0 0 25 12",
+  check: "0 0 12 12",
+};

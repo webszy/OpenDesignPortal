@@ -725,6 +725,23 @@ code {
   background: var(--surface);
 }
 
+.fallback-description {
+  box-sizing: border-box;
+  margin: 8px 0 0;
+  max-width: 100%;
+  height: 36px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: break-word;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #71717a;
+}
+
 .fallback-card.is-current { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .prompt-dialog {
@@ -931,6 +948,58 @@ code {
   flex-direction: column;
   gap: 16px;
   padding: 16px 20px 32px;
+}
+
+.component-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.component-gallery h2 {
+  margin: 0 8px 0 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.component-card.is-versioned {
+  display: grid;
+  grid-template-columns: minmax(422px, 1fr) minmax(0, 1.2fr);
+  scroll-margin-top: 16px;
+}
+
+.is-versioned .component-bar { grid-column: 1 / -1; }
+.is-versioned .component-preview { align-items: center; }
+
+.component-notes {
+  min-width: 0;
+  padding: 20px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.component-notes p, .component-notes dd, .component-notes h4 { margin: 0; }
+.component-notes dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 14px 0;
+}
+
+.component-notes dt { color: var(--text-secondary); }
+.component-notes pre {
+  margin: 6px 0 0;
+  padding: 12px;
+  background: var(--background);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .component-card.is-versioned { grid-template-columns: minmax(0, 1fr); }
+  .is-versioned .component-bar { flex-wrap: wrap; }
 }
 
 .component-card {

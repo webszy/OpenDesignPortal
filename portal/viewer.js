@@ -89,6 +89,7 @@ async function screenShare(item) {
     body: JSON.stringify({ path: new URL(source).pathname }),
   });
   const result = await response.json().catch(() => null);
+  if (result?.localOnly) throw new Error("静态预览不提供签名分享链接。");
   if (!response.ok || !result?.url) throw new Error(result?.error || "无法生成分享链接，请通过 Worker 打开工作台后重试。");
   const url = new URL(result.url, location.origin);
   if (url.origin !== location.origin || url.pathname !== new URL(source).pathname || !url.searchParams.get("share")) {
@@ -118,19 +119,23 @@ async function openPrompt(item) {
   shareStatus("prompt-status", "正在生成分享链接…");
   controller?.setGeometrySuspended(true);
   if (!dialog.open) dialog.showModal();
+  let url = "";
+  let message = "";
   try {
-    const url = await screenShare(item);
-    if (!dialog.open || promptItem !== item) return;
-    dialog.dataset.url = url;
-    field.value = implementationPrompt({
-      projectName: metaContent("opendesignportal-project-name"), screenName: item.label || item.file,
-      url, width: item.width, height: item.height,
-    });
-    field.disabled = $("prompt-copy").disabled = $("prompt-copy-url").disabled = false;
-    shareStatus("prompt-status", "");
+    url = await screenShare(item);
   } catch (error) {
-    if (dialog.open && promptItem === item) shareStatus("prompt-status", error.message);
+    message = error.message + " 可复制包含本地文件路径的提示词。";
   }
+  if (!dialog.open || promptItem !== item) return;
+  if (url) dialog.dataset.url = url;
+  field.value = implementationPrompt({
+    projectName: metaContent("opendesignportal-project-name"), screenName: item.label || item.file,
+    slug: location.pathname.split("/")[1], file: item.file,
+    url, width: item.width, height: item.height, componentVersion: item.componentVersion,
+  });
+  field.disabled = $("prompt-copy").disabled = false;
+  $("prompt-copy-url").disabled = !url;
+  shareStatus("prompt-status", message);
 }
 
 function projectChromeName() {
@@ -595,6 +600,13 @@ function mountFallback() {
       pin.style.top = note.y + "%";
     }
     card.append(titleBar, preview);
+    if (item.description) {
+      const caption = document.createElement("p");
+      caption.className = "fallback-description";
+      caption.style.width = Number(item.width) + "px";
+      caption.textContent = item.description;
+      card.append(caption);
+    }
     list.append(card);
   }
   stage.append(note, list);
@@ -638,6 +650,7 @@ function mountScreens(file, group) {
       viewer.setArtboards(screenItems.map((item) => ({
         id: item.file,
         name: screenChromeName(item.label || item.file, projectChromeName()),
+        description: item.description || "",
         src: item.href,
         width: item.width,
         height: item.height,
@@ -972,7 +985,40 @@ function fitComponentFrame(frame, sizeLabel) {
   watchComponent(frame, doc, sizeLabel, box.elements);
 }
 
+function componentNotes(doc, source) {
+  const notes = document.createElement("div");
+  notes.className = "component-notes";
+  const meta = name => doc.querySelector(`meta[name="${name}"]`)?.content;
+  const description = document.createElement("p");
+  description.textContent = meta("description") || "";
+  const fields = document.createElement("dl");
+  for (const [label, value] of [
+    ["Variants", meta("odp-variants")],
+    ["States", meta("odp-states")],
+    ["Public API", meta("odp-api")],
+    ["Source", source],
+  ]) {
+    if (!value) continue;
+    const term = document.createElement("dt");
+    const definition = document.createElement("dd");
+    term.textContent = label;
+    definition.textContent = value;
+    fields.append(term, definition);
+  }
+  notes.append(description, fields);
+  const usage = doc.querySelector("template#usage")?.innerHTML.trim();
+  if (usage) {
+    const label = document.createElement("h4");
+    label.textContent = "Usage";
+    const sample = document.createElement("pre");
+    sample.textContent = usage;
+    notes.append(label, sample);
+  }
+  return notes;
+}
+
 function componentCard(item) {
+  const source = item.componentSource;
   const frameSize = previewFrameSize(item);
   const card = document.createElement("article");
   card.className = "component-card";
@@ -1002,15 +1048,21 @@ function componentCard(item) {
   frame.style.width = frameSize.width + "px";
   frame.style.height = frameSize.height + "px";
   frame.src = item.href;
-  if (!frameSize.configured) {
+  if (source || !frameSize.configured) {
     frame.addEventListener("load", () => {
       if (!frame.isConnected) return;
+      if (source && frame.contentDocument) {
+        card.querySelector(".component-notes")?.remove();
+        card.append(componentNotes(frame.contentDocument, source));
+      }
+      if (frameSize.configured) return;
       requestAnimationFrame(() => {
         if (frame.isConnected) fitComponentFrame(frame, sizeLabel);
       });
     });
   }
   preview.append(frame);
+  if (source) card.classList.add("is-versioned");
   card.append(bar, preview);
   return card;
 }
@@ -1018,7 +1070,45 @@ function componentCard(item) {
 function renderComponentGallery(items) {
   const root = document.createElement("div");
   root.className = "component-gallery";
-  for (const item of items) root.append(componentCard(item));
+  const versions = new Map();
+  const other = [];
+  for (const item of items) {
+    if (!item.componentSource) {
+      other.push(item);
+      continue;
+    }
+    const version = item.componentVersion;
+    if (!versions.has(version)) versions.set(version, []);
+    versions.get(version).push(item);
+  }
+  for (const [version, entries] of versions) {
+    const nav = document.createElement("nav");
+    nav.className = "component-nav";
+    const heading = document.createElement("h2");
+    heading.textContent = `Component Version ${version}`;
+    nav.setAttribute("aria-label", heading.textContent);
+    nav.append(heading);
+    root.append(nav);
+    for (const item of entries) {
+      const card = componentCard(item);
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.className = "btn";
+      jump.textContent = item.label;
+      jump.addEventListener("click", () => {
+        card.scrollIntoView({ block: "start" });
+        card.querySelector("iframe").focus({ preventScroll: true });
+      });
+      nav.append(jump);
+      root.append(card);
+    }
+  }
+  if (versions.size && other.length) {
+    const heading = document.createElement("h2");
+    heading.textContent = "Other previews";
+    root.append(heading);
+  }
+  for (const item of other) root.append(componentCard(item));
   return root;
 }
 
@@ -1313,9 +1403,10 @@ for (const [id, label] of [["prompt-copy", "Copy Prompt"], ["prompt-copy-url", "
   $(id).addEventListener("click", () => copyFrom($(id), async () => {
     const dialog = $("prompt-dialog");
     const item = promptItem;
+    const field = $("prompt-text");
+    if (id === "prompt-copy" && !dialog.dataset.url) return field.value;
     const url = await screenShare(item);
     if (!dialog.open || promptItem !== item) throw new Error("当前画板已切换。");
-    const field = $("prompt-text");
     if (dialog.dataset.url) field.value = field.value.replaceAll(dialog.dataset.url, () => url);
     dialog.dataset.url = url;
     if (id === "prompt-copy-url") return url;

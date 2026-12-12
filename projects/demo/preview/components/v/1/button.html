@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Button</title>
+  <meta name="opendesignportal-order" content="2">
+  <meta name="description" content="A native button for a single action. Use text, icons or both. It never submits a form.">
+  <meta name="odp-variants" content="Primary, secondary, outline, ghost, danger · sm, md, lg">
+  <meta name="odp-states" content="Default, hover, active, focus-visible, disabled, loading">
+  <meta name="odp-api" content="variant, size, icon, aria-label, full-width, disabled, loading · .variant, .size, .disabled, .loading · focus(), click() · native click">
+  <link rel="stylesheet" href="../../../assets/components/v/1/styles.css">
+  <link rel="stylesheet" href="./preview.css">
+  <script type="module" src="../../../assets/components/v/1/index.js"></script>
+  <script type="module" src="./preview.js"></script>
+</head>
+<body>
+  <main data-component-root>
+    <div class="row">
+      <small>Variants</small>
+      <odp-button>Primary</odp-button>
+      <odp-button variant="secondary">Secondary</odp-button>
+      <odp-button variant="outline">Outline</odp-button>
+      <odp-button variant="ghost">Ghost</odp-button>
+      <odp-button variant="danger">Danger</odp-button>
+    </div>
+    <div class="row">
+      <small>Sizes</small>
+      <odp-button size="sm">Small</odp-button>
+      <odp-button size="md">Medium</odp-button>
+      <odp-button size="lg">Large</odp-button>
+    </div>
+    <div class="row">
+      <small>States</small>
+      <odp-button disabled>Disabled</odp-button>
+      <odp-button loading>Loading</odp-button>
+    </div>
+    <div class="row">
+      <small>Icons and full width</small>
+      <template id="usage"><odp-button variant="secondary" icon="plus">
+  Add
+</odp-button></template>
+      <odp-button variant="outline">Next <odp-icon name="next" size="18"></odp-icon></odp-button>
+      <odp-button aria-label="Search" icon="search"></odp-button>
+      <odp-button full-width>Continue</odp-button>
+    </div>
+    <output aria-live="polite">Choose a button</output>
+  </main>
+  <script type="module">
+    document.querySelector("main").addEventListener("click", event => {
+      const button = event.target.closest("odp-button");
+      if (button) document.querySelector("output").textContent = button.ariaLabel || button.textContent.trim();
+    });
+  </script>
+</body>
+</html>

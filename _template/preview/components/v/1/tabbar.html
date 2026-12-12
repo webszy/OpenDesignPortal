@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TabBar</title>
+  <meta name="opendesignportal-label" content="TabBar">
+  <meta name="opendesignportal-order" content="4">
+  <meta name="description" content="Switch between destinations. The screen decides what to display when the selection changes.">
+  <meta name="odp-variants" content="Stacked, inline, icon only with an accessible name">
+  <meta name="odp-states" content="Current, available, disabled">
+  <meta name="odp-api" content="active, layout, aria-label · item value, icon, disabled, aria-label · .active · odp-change (detail.value, detail.previous)">
+  <link rel="stylesheet" href="../../../assets/components/v/1/styles.css">
+  <link rel="stylesheet" href="./preview.css">
+  <script type="module" src="../../../assets/components/v/1/index.js"></script>
+  <script type="module" src="./preview.js"></script>
+</head>
+<body>
+  <main class="navigation" data-component-root>
+    <template id="usage"><odp-tabbar active="home" aria-label="Primary">
+  <odp-tabbar-item value="home" icon="home">Home</odp-tabbar-item>
+  <odp-tabbar-item value="search" icon="search">Search</odp-tabbar-item>
+  <odp-tabbar-item value="profile" icon="user">Profile</odp-tabbar-item>
+</odp-tabbar></template>
+    <odp-tabbar layout="inline" active="profile" aria-label="Account">
+      <odp-tabbar-item value="profile" icon="user">Profile</odp-tabbar-item>
+      <odp-tabbar-item value="settings" icon="settings" disabled>Settings</odp-tabbar-item>
+    </odp-tabbar>
+    <odp-tabbar active="search" aria-label="Shortcuts">
+      <odp-tabbar-item value="search" icon="search" aria-label="Search"></odp-tabbar-item>
+      <odp-tabbar-item value="settings" icon="settings" aria-label="Settings"></odp-tabbar-item>
+    </odp-tabbar>
+    <output aria-live="polite">Select a destination</output>
+  </main>
+  <script type="module">
+    document.querySelector("main").addEventListener("odp-change", event => {
+      document.querySelector("output").textContent = `${event.detail.previous} → ${event.detail.value}`;
+    });
+  </script>
+</body>
+</html>

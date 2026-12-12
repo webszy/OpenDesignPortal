@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Calendar · Daylist</title>
+  <link rel="stylesheet" href="../assets/components/v/1/styles.css">
+  <script type="module" src="../assets/components/v/1/index.js"></script>
+  <link rel="stylesheet" href="../assets/daylist.css">
+</head>
+<body class="screen">
+  <header class="status">
+    <span class="status-time">9:41</span>
+    <span class="status-icons" aria-hidden="true">
+      <odp-icon name="signal" size="12"></odp-icon>
+      <odp-icon name="wifi" size="12" stroke-width="1.4"></odp-icon>
+      <odp-icon name="battery" size="12" stroke-width="1"></odp-icon>
+    </span>
+  </header>
+  <main class="screen-body">
+    <h1 class="page-title">Calendar</h1>
+    <div class="calendar-head">
+      <odp-button variant="ghost" size="sm" aria-label="Previous month"><odp-icon name="previous" size="18"></odp-icon></odp-button>
+      <h2 class="month">December 2026</h2>
+      <odp-button variant="ghost" size="sm" aria-label="Next month"><odp-icon name="forward" size="18"></odp-icon></odp-button>
+    </div>
+    <div class="weekdays"><span class="weekday">S</span><span class="weekday">M</span><span class="weekday">T</span><span class="weekday">W</span><span class="weekday">T</span><span class="weekday">F</span><span class="weekday">S</span></div>
+    <div class="days"><button class="day is-muted" type="button"><span class="num">29</span><i class="dot"></i></button><button class="day is-muted" type="button"><span class="num">30</span><i class="dot"></i></button><button class="day" type="button"><span class="num">1</span><i class="dot"></i></button><button class="day" type="button"><span class="num">2</span><i class="dot"></i></button><button class="day" type="button"><span class="num">3</span><i class="dot"></i></button><button class="day" type="button"><span class="num">4</span><i class="dot"></i></button><button class="day" type="button"><span class="num">5</span><i class="dot"></i></button><button class="day" type="button"><span class="num">6</span><i class="dot"></i></button><button class="day" type="button"><span class="num">7</span><i class="dot"></i></button><button class="day has-tasks" type="button"><span class="num">8</span><i class="dot"></i></button><button class="day" type="button"><span class="num">9</span><i class="dot"></i></button><button class="day" type="button"><span class="num">10</span><i class="dot"></i></button><button class="day is-on has-tasks" type="button"><span class="num">11</span><i class="dot"></i></button><button class="day has-tasks" type="button"><span class="num">12</span><i class="dot"></i></button><button class="day" type="button"><span class="num">13</span><i class="dot"></i></button><button class="day" type="button"><span class="num">14</span><i class="dot"></i></button><button class="day has-tasks" type="button"><span class="num">15</span><i class="dot"></i></button><button class="day" type="button"><span class="num">16</span><i class="dot"></i></button><button class="day" type="button"><span class="num">17</span><i class="dot"></i></button><button class="day has-tasks" type="button"><span class="num">18</span><i class="dot"></i></button><button class="day" type="button"><span class="num">19</span><i class="dot"></i></button><button class="day" type="button"><span class="num">20</span><i class="dot"></i></button><button class="day" type="button"><span class="num">21</span><i class="dot"></i></button><button class="day" type="button"><span class="num">22</span><i class="dot"></i></button><button class="day" type="button"><span class="num">23</span><i class="dot"></i></button><button class="day" type="button"><span class="num">24</span><i class="dot"></i></button><button class="day" type="button"><span class="num">25</span><i class="dot"></i></button><button class="day" type="button"><span class="num">26</span><i class="dot"></i></button><button class="day" type="button"><span class="num">27</span><i class="dot"></i></button><button class="day" type="button"><span class="num">28</span><i class="dot"></i></button><button class="day" type="button"><span class="num">29</span><i class="dot"></i></button><button class="day" type="button"><span class="num">30</span><i class="dot"></i></button><button class="day" type="button"><span class="num">31</span><i class="dot"></i></button><button class="day is-muted" type="button"><span class="num">1</span><i class="dot"></i></button><button class="day is-muted" type="button"><span class="num">2</span><i class="dot"></i></button></div>
+    <h2 class="section-label">Friday, December 11</h2>
+    <div class="stack">
+      <article class="task">
+        <span class="check"></span>
+        <div class="task-copy">
+          <p class="task-title">Review the product brief</p>
+          <p class="task-meta">10:30 AM · Work</p>
+        </div>
+        <span class="badge badge-high">High</span>
+      </article>
+      <article class="task">
+        <span class="check"></span>
+        <div class="task-copy">
+          <p class="task-title">Buy groceries for dinner</p>
+          <p class="task-meta">5:00 PM · Home</p>
+        </div>
+        <span class="badge badge-medium">Medium</span>
+      </article>
+      <article class="task">
+        <span class="check"></span>
+        <div class="task-copy">
+          <p class="task-title">Call Mom</p>
+          <p class="task-meta">6:30 PM · Personal</p>
+        </div>
+        <span class="badge badge-low">Low</span>
+      </article>
+    </div>
+  </main>
+  <odp-tabbar active="calendar" aria-label="Primary">
+    <odp-tabbar-item value="today" icon="today">Today</odp-tabbar-item>
+    <odp-tabbar-item value="tasks" icon="tasks">Tasks</odp-tabbar-item>
+    <odp-tabbar-item value="calendar" icon="calendar">Calendar</odp-tabbar-item>
+    <odp-tabbar-item value="settings" icon="settings">Settings</odp-tabbar-item>
+  </odp-tabbar>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dialog</title>
+  <meta name="opendesignportal-order" content="3">
+  <meta name="description" content="A modal container with a heading, body and actions. Open it and try Escape or the backdrop.">
+  <meta name="odp-variants" content="Confirmation or notice · optional backdrop dismissal">
+  <meta name="odp-states" content="Closed, modal, focus restored on close">
+  <meta name="odp-api" content="backdrop-close, close-label, aria-label, aria-labelledby, aria-describedby · .isOpen, .backdropClose · open(), close(value) · odp-open, odp-close (detail.value)">
+  <link rel="stylesheet" href="../../../assets/components/v/1/styles.css">
+  <link rel="stylesheet" href="./preview.css">
+  <script type="module" src="../../../assets/components/v/1/index.js"></script>
+  <script type="module" src="./preview.js"></script>
+</head>
+<body>
+  <main class="modal-example" data-component-root>
+    <odp-button id="trigger">Open dialog</odp-button>
+    <template id="usage"><odp-dialog id="confirm" backdrop-close>
+  <h2>Discard changes?</h2>
+  <p>You will lose your unsaved edits.</p>
+  <footer>
+    <odp-button variant="secondary" data-close="cancel">Cancel</odp-button>
+    <odp-button variant="danger" data-close="discard">Discard</odp-button>
+  </footer>
+</odp-dialog></template>
+    <output aria-live="polite">Closed</output>
+  </main>
+  <script type="module">
+    const dialog = document.getElementById("confirm");
+    const status = document.querySelector("output");
+    document.getElementById("trigger").addEventListener("click", () => dialog.open());
+    dialog.addEventListener("odp-open", () => { status.textContent = "Open"; });
+    dialog.addEventListener("odp-close", event => { status.textContent = event.detail.value || "Closed"; });
+  </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+odp-dialog:not(:defined) { display: none; }
+
+odp-dialog > dialog {
+  box-sizing: border-box;
+  width: min(var(--odp-dialog-width, 360px), 100% - 2 * var(--odp-space-md));
+  max-height: calc(100% - 2 * var(--odp-space-md));
+  padding: var(--odp-dialog-padding, var(--odp-space-lg));
+  border: var(--odp-line);
+  border-radius: var(--odp-radius);
+  background: var(--odp-surface);
+  box-shadow: var(--odp-shadow);
+  color: var(--odp-text);
+  font: var(--odp-body);
+  overscroll-behavior: contain;
+}
+
+odp-dialog > dialog::backdrop { background: var(--odp-backdrop); }
+
+odp-dialog > dialog > :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 var(--odp-size-sm) var(--odp-space-sm) 0;
+  font: var(--odp-title);
+  font-weight: 700;
+}
+
+odp-dialog > dialog > p { margin: 0; color: var(--odp-muted); }
+
+odp-dialog > dialog > footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odp-space-sm);
+  justify-content: flex-end;
+  margin-top: var(--odp-space-lg);
+}
+
+odp-dialog > dialog > .odp-close {
+  position: absolute;
+  top: var(--odp-space-md);
+  right: var(--odp-space-md);
+  display: grid;
+  place-items: center;
+  width: var(--odp-size-sm);
+  height: var(--odp-size-sm);
+  border-radius: var(--odp-radius);
+  color: var(--odp-muted);
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+odp-dialog > dialog > .odp-close:hover { background: var(--odp-background); }

@@ -3,10 +3,12 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { copyFile, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { exportHtmlFile, listProjectFiles, readProjectFile, resolveOpenDesignCli } from "./open-design-cli.mjs";
-import { assertApp, bindProject, entryAt, listProjectSlugs, withProjectLock } from "./projects.mjs";
-import { isPrdSource } from "./prd.mjs";
-import { hasReferences, isHtml, localFile, manifestName, publicPath, references, resolveRef } from "./preview-files.mjs";
+import { pathToFileURL } from "node:url";
+import { exportHtmlFile, listProjectFiles, readProjectFile, resolveOpenDesignCli } from "./cli.mjs";
+import { bindProject, hasBinding, unboundError } from "./binding.mjs";
+import { assertApp, entryAt, listProjectSlugs, projectPath, withProjectLock } from "../../projects.mjs";
+import { isPrdSource } from "../../prd.mjs";
+import { hasReferences, isHtml, localFile, manifestName, publicPath, references, resolveRef } from "../../preview-files.mjs";
 
 const workbench = "preview/index.html";
 const generatedPath = rel => /^preview\/synced(?:\/|$)/i.test(rel);
@@ -38,7 +40,7 @@ async function standalone(dir, start) {
     if (start.startsWith("preview/") && !rel.startsWith("preview/")) runnable = false;
     if (rel === workbench) continue;
     for (const ref of await fileRefs(dir, rel, document)) {
-      if (ref.absolute || ref.daemon || (ref.external && !ref.navigation)) runnable = false;
+      if (ref.absolute || ref.localOnly || (ref.external && !ref.navigation)) runnable = false;
       // OpenDesign may inline project-root URLs during export. Check their
       // source boundary too, before those paths disappear into data URLs.
       if (ref.absolute && !/^\/(?:api|artifacts|frames)\//.test(ref.absolute)) {
@@ -89,7 +91,7 @@ async function prepare(dir, { id, local: folderBacked }, files, stage) {
     if (visited.has(key)) continue;
     visited.add(key);
     for (const ref of await fileRefs(stage, file, document)) {
-      if (ref.daemon || ref.absolute) throw new Error(`${file} 导出后仍引用本机服务或站点根路径：${ref.url}`);
+      if (ref.localOnly || ref.absolute) throw new Error(`${file} 导出后仍引用本机服务或站点根路径：${ref.url}`);
       if (!ref.rel) continue;
       if (generatedPath(ref.rel)) throw new Error(`${file} 引用了旧同步产物：${ref.rel}`);
       const local = folderBacked && await localFile(dir, ref.rel);
@@ -220,18 +222,28 @@ async function sync(slugs) {
   finally { for (const { stage } of pending) await rm(stage, { recursive: true, force: true }); }
 }
 
-async function main(argv) {
+export async function syncProjects(argv) {
   const args = argv[0] === "--" ? argv.slice(1) : argv;
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("pnpm run sync [<app-name> | --all]\nnpm run sync -- [<app-name> | --all]");
-    return;
+    console.log("用法：npm run opendesign:sync -- [<app-name> | --all]\n旧命令 npm run sync 仍可用。省略项目名或使用 --all 时，只同步已绑定的项目。");
+    return false;
   }
   if (args.length > 1) throw new Error("只接受一个项目名，或 --all");
-  const slugs = !args.length || args[0] === "--all" ? await listProjectSlugs() : args;
-  if (!slugs.length) { console.log("没有可同步的项目"); return; }
+  const all = !args.length || args[0] === "--all";
+  const slugs = [];
+  for (const slug of all ? await listProjectSlugs() : args) {
+    const dir = projectPath(slug);
+    await assertApp(dir);
+    if (await hasBinding(dir, slug)) slugs.push(slug);
+    else if (!all) throw unboundError(slug);
+  }
+  if (!slugs.length) { console.log("没有可同步的项目"); return false; }
   const cli = await resolveOpenDesignCli();
   console.log(`OpenDesign CLI ${cli.version}  ${cli.path}`);
   await sync(slugs);
+  return true;
 }
 
-main(process.argv.slice(2)).catch(error => { console.error(`错误：${error.message}`); process.exitCode = 1; });
+if (import.meta.main ?? (process.argv[1] && pathToFileURL(await realpath(process.argv[1])).href === import.meta.url)) {
+  syncProjects(process.argv.slice(2)).catch(error => { console.error(`错误：${error.message}`); process.exitCode = 1; });
+}

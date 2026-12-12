@@ -1,0 +1,65 @@
+odp-button {
+  --_height: var(--odp-size-md);
+  display: inline-flex;
+  vertical-align: middle;
+  flex: none;
+}
+
+odp-button[size="sm"] { --_height: var(--odp-size-sm); }
+odp-button[size="lg"] { --_height: var(--odp-size-lg); }
+odp-button[full-width] { display: flex; width: 100%; }
+
+odp-button > button {
+  --_fill: var(--odp-primary);
+  --_ink: var(--odp-on-primary);
+  --_shadow: var(--odp-primary-shadow, none);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--odp-button-height, var(--_height));
+  gap: var(--odp-button-gap, var(--odp-space-sm));
+  padding: 0 var(--odp-button-padding, var(--odp-space-md));
+  border: 0;
+  border-radius: var(--odp-button-radius, var(--odp-radius));
+  background: var(--odp-button-background, var(--_fill));
+  color: var(--odp-button-color, var(--_ink));
+  box-shadow: var(--odp-button-shadow, var(--_shadow));
+  letter-spacing: var(--odp-button-tracking, normal);
+}
+
+odp-button:not([full-width]) > button.is-icon {
+  width: var(--odp-button-height, var(--_height));
+  padding: 0;
+}
+
+odp-button[variant="secondary"] > button {
+  --_fill: var(--odp-primary-soft);
+  --_ink: var(--odp-primary);
+  --_shadow: none;
+}
+
+odp-button:is([variant="outline"], [variant="ghost"]) > button {
+  --_fill: transparent;
+  --_ink: var(--odp-primary);
+  --_shadow: none;
+}
+
+odp-button[variant="outline"] > button { border: var(--odp-line); }
+odp-button[variant="ghost"] > button:enabled:hover { background: var(--odp-primary-soft); }
+odp-button[variant="danger"] > button {
+  --_fill: var(--odp-danger-background, var(--odp-danger));
+  --_ink: var(--odp-danger-color, var(--odp-on-primary));
+  --_shadow: none;
+}
+
+odp-button[loading] > button::before {
+  content: "";
+  width: .8em;
+  height: .8em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+odp-button[loading] > button.is-icon > odp-icon { display: none; }

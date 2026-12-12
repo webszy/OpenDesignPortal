@@ -1,0 +1,58 @@
+# Demo
+
+本文件只约束 `demo`。先遵守仓库根目录 `AGENTS.md`，再遵守本文件。产品与视觉决策以本目录的 `DESIGN.md` 为准。
+
+## 开始修改之前
+
+修改本项目之前，先阅读：
+
+1. 仓库根目录 `AGENTS.md`
+2. 本文件
+3. 本目录 `DESIGN.md`
+
+`DESIGN.md` 里仍是待填写的条目没有设计决策。不要自行补造具体规范。缺少决策时先询问负责人。
+
+## 工作边界
+
+- 设计产出只放在 `projects/demo/`。
+- 不把其他 App 的设计上下文带进本项目。
+- 未经明确确认，不修改其他 App，也不修改 `shared/`。
+- 优先复用 `shared/` 里已经存在的规范、组件、素材和模板。预览要使用这些文件时，复制到 `preview/assets/`。
+- 不覆盖 `references/` 中的原始参考素材。
+- `project.json` 的通用字段是 `slug`、`name` 和 `desc`。slug 与目录名一致。保留已有扩展字段和工具元数据。
+- 使用任意编辑器或 Coding Agent 直接维护设计源文件。项目无需绑定外部设计工具。
+
+## Component Reuse Protocol
+
+Reuse before extending. Extend before creating.
+
+1. Discover — 核对当前 Screen 版本，检查 `preview/assets/components/v/1/`、四份组件 README、变体、`tokens.css` 和其他 Daylist 页面。
+2. Reuse — 直接复用已有 Button、Icon、Dialog、TabBar。一个文档显式选择同一版本的样式和模块，不使用 `latest`。
+3. Configure — 先调整属性、变体、内容组合或 CSS 自定义属性。禁止复制组件实现。
+4. Extend — 检查所有调用方，兼容扩展，更新 README 和同源预览。回归 390 × 844 画板、组件尺寸及交互。破坏性变更先记录影响，保留稳定实现。
+5. Create — 仅当没有同职责组件且需要复用时新建。优先使用本地原生 HTML、CSS 和 JS，单页简单内容无需组件化。
+
+## 预览
+
+- 界面放在 `preview/screens/`。
+- 组件预览放在 `preview/components/`。`v/1/` 里的示例和页面共用 `preview/assets/components/v/1/` 的源码。保留既有固定尺寸预览。
+- 原型放在 `preview/prototypes/`。
+- 商店与广告物料放在 `preview/marketing/` 的对应目录。
+- PRD 放在项目根目录 `prd/`。构建把它列入工作台的 PRD 栏目。HTML 在栏目里阅读，其他文档提供下载。
+
+## PRD 版本
+
+- 首个正式 PRD 使用 `prd/v1.0/`。目录里放完整文档，例如 `index.html`，并可写 `version.json`。
+- `version.json` 只记录 `version`、`date` 和 `changelog`。没有该文件时，版本号用目录名，日期和变更说明留空，不要编造。
+- 正式需求变更时，基于上一版本新建目录，例如 `prd/v1.1/`。新版本保留完整产品需求，不是只记录修改部分，并更新 `version.json`。
+- 已确认的历史 PRD 不要覆盖。排版、错别字等非需求变更不必新建版本。不要因为每一次 AI 修改自动增加版本号。
+- 尚未放入版本目录的既有文档保持原位。工作台把它作为 Legacy 展示。不要删除、覆盖或擅自迁移。
+
+## 本地验证与交付
+
+- 页面使用相对路径，只引用本 App `preview/` 内的资源。不要手写工作台文件列表。
+- 在仓库根目录运行 `npm run dev:static`，从首页进入 `/demo/`，确认入口、链接和资源。服务已启动时运行 `npm run build` 后刷新页面。
+- 不要手改 `dist/`、`worker/.generated/` 和已有的 `preview/synced/`。构建只需本地项目文件。
+- 未经用户明确要求，不部署、不发布、不上传项目文件。
+
+文件名和目录名使用语义明确的英文。没有明确需求时，不新增目录层级。

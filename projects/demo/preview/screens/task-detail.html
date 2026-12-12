@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Task Detail · Daylist</title>
+  <link rel="stylesheet" href="../assets/components/v/1/styles.css">
+  <script type="module" src="../assets/components/v/1/index.js"></script>
+  <link rel="stylesheet" href="../assets/daylist.css">
+</head>
+<body class="screen">
+  <header class="status">
+    <span class="status-time">9:41</span>
+    <span class="status-icons" aria-hidden="true">
+      <odp-icon name="signal" size="12"></odp-icon>
+      <odp-icon name="wifi" size="12" stroke-width="1.4"></odp-icon>
+      <odp-icon name="battery" size="12" stroke-width="1"></odp-icon>
+    </span>
+  </header>
+  <main class="screen-body">
+    <div class="nav">
+      <odp-button variant="ghost"><odp-icon name="back" size="22"></odp-icon>Today</odp-button>
+      <odp-button variant="ghost">Edit</odp-button>
+    </div>
+    <article class="task" style="margin-top:8px">
+      <span class="check"></span>
+      <div class="task-copy">
+        <p class="task-title">Review the product brief</p>
+        <p class="task-meta">Work</p>
+      </div>
+      <span class="badge badge-high">High</span>
+    </article>
+    <p class="field-label">Notes</p>
+    <div class="field notes">Read the latest brief and note any decision that changes the Today screen.</div>
+    <div class="group" style="margin-top:16px">
+      <div class="row"><span class="row-label">Due</span><span class="row-value">Today, 10:30 AM</span></div>
+      <div class="row"><span class="row-label">Priority</span><span class="row-value">High</span></div>
+      <div class="row"><span class="row-label">Category</span><span class="row-value">Work</span></div>
+    </div>
+    <h2 class="section-label">Subtasks</h2>
+    <div class="group">
+      <div class="row subtask is-done"><span class="check is-done"><odp-icon name="check" size="12" stroke-width="1.7"></odp-icon></span><span style="flex:1">Read the brief</span></div>
+      <div class="row subtask is-done"><span class="check is-done"><odp-icon name="check" size="12" stroke-width="1.7"></odp-icon></span><span style="flex:1">Note open questions</span></div>
+      <div class="row subtask"><span class="check"></span><span style="flex:1">Send a short summary</span></div>
+    </div>
+    <div style="flex:1"></div>
+    <odp-button variant="danger" full-width><odp-icon name="delete" size="18"></odp-icon>Delete task</odp-button>
+  </main>
+  <div style="height:21px;position:relative"><span class="home-bar" aria-hidden="true"></span></div>
+</body>
+</html>

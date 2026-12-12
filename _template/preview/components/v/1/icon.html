@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Icon</title>
+  <meta name="opendesignportal-order" content="1">
+  <meta name="description" content="Local SVG icons inherit text color. Supply a label when the icon conveys meaning on its own.">
+  <meta name="odp-variants" content="Local shapes, size, color and stroke weight">
+  <meta name="odp-states" content="Decorative by default, labeled image, question mark for unknown names">
+  <meta name="odp-api" content="name, size (px), color, stroke-width, aria-label · .name, .size">
+  <link rel="stylesheet" href="../../../assets/components/v/1/styles.css">
+  <link rel="stylesheet" href="./preview.css">
+  <script type="module" src="../../../assets/components/v/1/index.js"></script>
+  <script type="module" src="./preview.js"></script>
+</head>
+<body>
+  <main data-component-root>
+    <div id="icons"></div>
+    <div class="row">
+      <small>Size, color and fallback</small>
+      <odp-icon name="search" size="16"></odp-icon>
+      <template id="usage"><odp-icon name="search" size="24"
+  color="var(--odp-primary)" aria-label="Search"></odp-icon></template>
+      <odp-icon name="search" size="32" stroke-width="2.5"></odp-icon>
+      <odp-icon name="missing" aria-label="Unknown icon"></odp-icon>
+    </div>
+  </main>
+  <script type="module">
+    import { paths } from "../../../assets/components/v/1/icon/paths.js";
+    for (const name of Object.keys(paths)) {
+      const figure = document.createElement("figure");
+      const icon = document.createElement("odp-icon");
+      icon.name = name;
+      const caption = document.createElement("figcaption");
+      caption.textContent = name;
+      figure.append(icon, caption);
+      document.getElementById("icons").append(figure);
+    }
+  </script>
+</body>
+</html>

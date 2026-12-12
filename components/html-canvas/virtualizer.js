@@ -1,17 +1,36 @@
+function footerOf(item) {
+  const footer = Number(item?.footerHeight);
+  return footer > 0 ? footer : 0;
+}
+
+// A description keeps a fixed CSS height. Below zoom 1 that box extends past
+// the world-space footer, so visibility has to keep the extra slice mounted.
+function footerSlack(footer, zoom) {
+  if (!(footer > 0) || !(zoom > 0) || zoom >= 1) return 0;
+  return footer * (1 / zoom - 1);
+}
+
 // Rows may overlap when callers supply absolute positions. Prefix bottoms keep
 // the binary search valid even when an earlier, unusually tall board spans rows.
 export function indexRows(nodes) {
   const groups = new Map();
   for (const node of nodes) {
     const {y, height, labelHeight} = node.item;
+    const footerHeight = footerOf(node.item);
     let row = groups.get(y);
-    if (!row) groups.set(y, row = {y, bottom:y, nodes:[]});
+    if (!row) groups.set(y, row = {y, bottom:y, footer:0, nodes:[]});
     row.nodes.push(node);
-    row.bottom = Math.max(row.bottom, y + height + labelHeight);
+    row.footer = Math.max(row.footer, footerHeight);
+    row.bottom = Math.max(row.bottom, y + height + labelHeight + footerHeight);
   }
   const rows = [...groups.values()].sort((a,b) => a.y - b.y);
   let bottom = -Infinity;
-  for (const row of rows) row.prefixBottom = bottom = Math.max(bottom, row.bottom);
+  let footer = 0;
+  for (const row of rows) {
+    footer = Math.max(footer, row.footer);
+    row.prefixFooter = footer;
+    row.prefixBottom = bottom = Math.max(bottom, row.bottom);
+  }
   return rows;
 }
 
@@ -30,12 +49,13 @@ export function viewportRange(rows, {panX, panY, zoom}, width, height, labelHeig
   if (width <= 0 || height <= 0) return {visible, adjacent:[]};
   const top = -panY / zoom;
   const bottom = (height - panY + labelHeight) / zoom - labelHeight;
-  const start = lowerBound(rows, row => row.prefixBottom <= top);
+  const start = lowerBound(rows, row => row.prefixBottom + footerSlack(row.prefixFooter, zoom) <= top);
   const end = lowerBound(rows, row => row.y < bottom);
   const withinWidth = ({item}) => panX + (item.x+item.width)*zoom > 0 && panX + item.x*zoom < width;
   for (let i = start; i < end; i++) {
     for (const node of rows[i].nodes) {
-      if (withinWidth(node) && node.item.y + node.item.height + labelHeight > top) visible.add(node);
+      const footer = footerOf(node.item);
+      if (withinWidth(node) && node.item.y + node.item.height + labelHeight + footer + footerSlack(footer, zoom) > top) visible.add(node);
     }
   }
   // A tall absolute board may overlap several entire rows. Preload the
@@ -43,7 +63,7 @@ export function viewportRange(rows, {panX, panY, zoom}, width, height, labelHeig
   const beforeTop = lowerBound(rows,row => row.y < top);
   let remaining = overscan;
   for (let i = beforeTop-1; i >= 0 && remaining > 0; i--) {
-    if (rows[i].bottom > top) continue;
+    if (rows[i].bottom + footerSlack(rows[i].footer, zoom) > top) continue;
     above.push(...rows[i].nodes.filter(withinWidth));
     remaining--;
   }

@@ -304,7 +304,7 @@ export async function exportHtmlFile(id, rel, destination) {
   }
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+if (import.meta.main ?? (process.argv[1] && pathToFileURL(await realpath(process.argv[1])).href === import.meta.url)) {
   try {
     const cli = await resolveOpenDesignCli();
     console.log(`OpenDesign CLI ${cli.version}\n${cli.path}`);

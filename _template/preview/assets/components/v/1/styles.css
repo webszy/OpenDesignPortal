@@ -1,0 +1,27 @@
+@import "./tokens.css";
+@import "./icon/styles.css";
+@import "./button/styles.css";
+@import "./dialog/styles.css";
+@import "./tabbar/styles.css";
+
+odp-button > button,
+odp-tabbar-item > button,
+odp-dialog > dialog > .odp-close {
+  box-sizing: border-box;
+  cursor: pointer;
+  font: var(--odp-body);
+  font-weight: var(--odp-weight);
+
+  &:focus-visible {
+    outline: var(--odp-focus);
+    outline-offset: var(--odp-focus-offset, 2px);
+  }
+
+  &:enabled:hover { filter: brightness(var(--odp-hover)); }
+  &:enabled:active { filter: brightness(var(--odp-active)); }
+
+  &:disabled {
+    opacity: var(--odp-disabled);
+    cursor: default;
+  }
+}

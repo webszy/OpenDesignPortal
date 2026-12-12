@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Settings · Daylist</title>
+  <link rel="stylesheet" href="../assets/components/v/1/styles.css">
+  <script type="module" src="../assets/components/v/1/index.js"></script>
+  <link rel="stylesheet" href="../assets/daylist.css">
+</head>
+<body class="screen">
+  <header class="status">
+    <span class="status-time">9:41</span>
+    <span class="status-icons" aria-hidden="true">
+      <odp-icon name="signal" size="12"></odp-icon>
+      <odp-icon name="wifi" size="12" stroke-width="1.4"></odp-icon>
+      <odp-icon name="battery" size="12" stroke-width="1"></odp-icon>
+    </span>
+  </header>
+  <main class="screen-body">
+    <h1 class="page-title">Settings</h1>
+    <section class="profile">
+      <div class="avatar" aria-hidden="true">AL</div>
+      <div>
+        <h2>Alex Lin</h2>
+        <p>alex@daylist.app</p>
+      </div>
+    </section>
+    <div class="group settings-gap">
+      <div class="row"><span class="row-label" style="display:flex;align-items:center;gap:10px"><odp-icon name="bell" size="18"></odp-icon>Notification</span><span class="row-value">On <odp-icon name="next" size="16"></odp-icon></span></div>
+      <div class="row"><span class="row-label" style="display:flex;align-items:center;gap:10px"><odp-icon name="appearance" size="18"></odp-icon>Appearance</span><span class="row-value">Light <odp-icon name="next" size="16"></odp-icon></span></div>
+      <div class="row"><span class="row-label" style="display:flex;align-items:center;gap:10px"><odp-icon name="globe" size="18"></odp-icon>Language</span><span class="row-value">English <odp-icon name="next" size="16"></odp-icon></span></div>
+      <div class="row"><span class="row-label" style="display:flex;align-items:center;gap:10px"><odp-icon name="info" size="18"></odp-icon>About Daylist</span><span class="row-value">1.0 <odp-icon name="next" size="16"></odp-icon></span></div>
+    </div>
+  </main>
+  <odp-tabbar active="settings" aria-label="Primary">
+    <odp-tabbar-item value="today" icon="today">Today</odp-tabbar-item>
+    <odp-tabbar-item value="tasks" icon="tasks">Tasks</odp-tabbar-item>
+    <odp-tabbar-item value="calendar" icon="calendar">Calendar</odp-tabbar-item>
+    <odp-tabbar-item value="settings" icon="settings">Settings</odp-tabbar-item>
+  </odp-tabbar>
+</body>
+</html>

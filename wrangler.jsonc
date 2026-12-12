@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "OpenDesignPortal",
+  // Wrangler requires a lowercase service identifier. Product name: OpenDesignPortal.
+  "name": "opendesignportal",
   "main": "worker/entry.js",
   "compatibility_date": "2026-12-05",
   // workers.dev defaults to true. Turn it off so that hostname is not a second entry.

@@ -77,7 +77,7 @@
         empty.append(document.createTextNode("使用 "));
         const code = document.createElement("code");
         code.textContent = "npm run create-project -- app-name";
-        empty.append(code, document.createTextNode(" 创建。构建之后，项目会出现在这里。"));
+        empty.append(code, document.createTextNode(" 创建项目。在 preview/screens/ 保存 HTML，运行 npm run build 后刷新。"));
         grid.append(empty);
         return;
       }
