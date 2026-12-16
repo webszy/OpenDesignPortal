@@ -6,7 +6,7 @@ import { syncProjects } from "./sync.mjs";
 
 const args = process.argv.slice(2);
 if (args.includes("-h") || args.includes("--help")) {
-  console.log(`用法：npm run opendesign:publish -- [<app-name> | --all]
+  console.log(`用法：node scripts/integrations/opendesign/publish.mjs [<app-name> | --all]
 
 同步指定项目或所有已绑定项目，再构建并部署整个门户。
 没有可同步的项目或任一步失败时停止。`);

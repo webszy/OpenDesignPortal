@@ -22,7 +22,7 @@ export async function hasBinding(dir, slug) {
 }
 
 export function unboundError(slug) {
-  return new Error(`${slug} 尚未绑定 OpenDesign。请先执行 npm run opendesign:bind -- ${slug}。`);
+  return new Error(`${slug} 尚未绑定 OpenDesign。请先执行 node scripts/integrations/opendesign/bind.mjs ${slug}。`);
 }
 
 export async function bindProject(dir, slug, register = false) {

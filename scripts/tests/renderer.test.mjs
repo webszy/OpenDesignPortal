@@ -183,3 +183,9 @@ test("drawable hrefs stay on the project and the API is detectable without a bro
   assert.equal(isDrawableHref(""), false);
   assert.equal(supportsHtmlInCanvas(), false);
 });
+
+test("explicit rows keep variants together and clear the tallest board", () => {
+  const boards = [1, 1, 1, 2].map((rowKey, id) => ({rowKey, id, width: 1320, height: id === 1 ? 3000 : 2868}));
+  const {items} = layoutArtboards(boards, 2, 24, 12);
+  assert.deepEqual(items.map(({x, y}) => [x, y]), [[0, 0], [1332, 0], [2664, 0], [0, 3000 + ARTBOARD_LABEL_HEIGHT + 24]]);
+});

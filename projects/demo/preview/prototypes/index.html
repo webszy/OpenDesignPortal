@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Today checklist · Daylist</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/components/v/1/styles.css">
+  <link rel="stylesheet" href="../assets/daylist.css">
+  <script type="module" src="../assets/components/v/1/index.js"></script>
+  <script type="module" src="checklist.js"></script>
+  <style>
+    body { background: var(--surface); }
+    main {
+      max-width: 820px;
+      margin: auto;
+      padding: 32px 20px;
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 64px;
+      align-items: start;
+    }
+    aside { margin-top: 96px; }
+    aside p { color: var(--muted); }
+    aside img { max-width: 100%; }
+    section { background: var(--bg); border: 1px solid var(--border); border-radius: 24px; padding: 20px; }
+    .segment { margin: 16px 0 12px; }
+    .segment button, .task { cursor: pointer; }
+    .task { width: 100%; text-align: left; }
+    .task[hidden] { display: none; }
+    .task:hover { border-color: var(--primary); }
+    .task-title, .task-meta { display: block; }
+    .task-title { white-space: normal; overflow-wrap: anywhere; }
+    .check:not(.is-done) odp-icon { display: none; }
+    @media (max-width: 760px) {
+      main { display: block; max-width: 430px; padding: 12px; }
+      aside { margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; }
+      aside img, aside p { display: none; }
+      aside h1 { font-size: 22px; }
+      section { padding: 12px; }
+      section h2 { font-size: 26px; line-height: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <aside>
+      <img src="../assets/illustrations/onboarding.svg" width="240" alt="">
+      <h1 class="page-title">Daylist</h1>
+      <p>Try checking off a task, then switch to Completed. Select it again to put it back on your list.</p>
+      <p>Changes last until you reset or reload.</p>
+      <odp-button id="reset" variant="outline" size="sm">Reset demo</odp-button>
+    </aside>
+    <section aria-label="Today">
+      <p class="kicker">Friday, December 11</p>
+      <h2 class="page-title">Good morning, Alex</h2>
+      <div class="progress">
+        <div class="progress-row">
+          <div>
+            <p class="progress-count" aria-live="polite"></p>
+            <p class="progress-label">Tasks complete</p>
+          </div>
+          <odp-button id="add" icon="plus" size="sm">Add task</odp-button>
+        </div>
+        <div class="bar" aria-hidden="true"><span></span></div>
+      </div>
+      <div class="segment" role="group" aria-label="Filter tasks">
+        <button value="all">All</button>
+        <button value="pending">Pending</button>
+        <button value="completed">Completed</button>
+      </div>
+      <div class="stack"></div>
+      <p id="empty" hidden>No tasks in this view.</p>
+    </section>
+  </main>
+  <template id="row">
+    <button class="task">
+      <span class="check"><odp-icon name="check" size="12" stroke-width="1.7"></odp-icon></span>
+      <span class="task-copy">
+        <span class="task-title"></span>
+        <span class="task-meta"></span>
+      </span>
+      <span class="badge"></span>
+    </button>
+  </template>
+  <odp-dialog id="new-task" backdrop-close>
+    <h2>New task</h2>
+    <p>Today · Personal · Medium priority</p>
+    <form>
+      <label class="field-label" for="title">Title</label>
+      <input class="field" id="title" required maxlength="80" autocomplete="off" autofocus>
+    </form>
+    <footer>
+      <odp-button variant="secondary" data-close="cancel">Cancel</odp-button>
+      <odp-button id="create">Create task</odp-button>
+    </footer>
+  </odp-dialog>
+</body>
+</html>

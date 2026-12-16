@@ -22,6 +22,30 @@ test("native components in an isolated project without adapters", async suite =>
   const browser = await openBrowser();
   suite.after(() => browser.close());
   await withStaticPreview(root, async origin => {
+    await suite.test("portal language persists without resetting search or the active preview", async () => {
+      const page = await browser.newPage({ locale: "en-US", viewport: { width: 390, height: 844 } });
+      const picker = page.locator(".language-picker");
+      await page.goto(origin);
+      assert.equal(await picker.inputValue(), "en");
+      await page.fill("#query", "sample");
+      await picker.selectOption("zh");
+      assert.equal(await page.inputValue("#query"), "sample");
+      assert.equal(await page.textContent("#count"), "1 / 2 个项目");
+      await page.click(".portal-card");
+      assert.equal(await picker.inputValue(), "zh");
+      await page.click("#tab-prd");
+      const frame = await page.waitForSelector("#stage iframe");
+      const route = page.url();
+      await picker.selectOption("en");
+      assert.equal(await page.textContent("#tab-prd"), "PRD");
+      assert.equal(await page.textContent("#prd-version-badge"), "Latest");
+      assert.equal(page.url(), route);
+      assert.ok(await frame.evaluate(element => element.isConnected));
+      await page.reload();
+      assert.equal(await picker.inputValue(), "en");
+      await page.close();
+    });
+
     const context = await browser.newContext({ viewport: { width: 1280, height: 960 } });
     context.setDefaultTimeout(6000);
     const errors = [];

@@ -3,7 +3,8 @@ import { prdDownloadExtensions } from "./prd-http.mjs";
 import { encodePath, isHtml } from "./preview-files.mjs";
 
 const previewExtensions = new Set(["html", "htm", "svg", "png", "jpg", "jpeg", "webp", "gif", "avif", "mp4", "webm", "pdf"]);
-const configKeys = ["screens", "prototypes", "components", "app-store", "google-play", "ads"];
+const storeCategories = ["app-store", "google-play"];
+const configKeys = ["screens", "prototypes", "components", ...storeCategories, "ads"];
 const prdAssetExtensions = new Set([
   "css", "js", "mjs", "map", "json", "svg", "webmanifest",
   "png", "jpg", "jpeg", "gif", "webp", "avif", "ico", "bmp", "apng",
@@ -378,17 +379,19 @@ function screenVersion(file) {
   return Number(file.match(/_v(\d+)\.html?$/i)?.[1] || 0);
 }
 
-function buildScreenGroups(screens) {
-  const pages = screens.filter(item => item.kind === "html");
+function buildScreenGroups(screens, root) {
+  const pages = screens.filter(item => item.kind === "html" || item.poster);
   const families = new Set(pages.filter(item => /_v\d+\.html?$/i.test(item.name))
     .map(item => screenFamily(item.name)));
   const orderedFiles = new Set(pages.filter(item => Number.isFinite(item.order)).map(item => item.file));
   const groups = new Map();
   const idCounts = new Map();
   for (const item of pages) {
-    const directory = item.name.match(/^(?:preview\/)?screens\/([^/]+)\//)?.[1];
+    const name = item.name.replace(/^preview\//, "");
+    const relative = name.startsWith(root) ? name.slice(root.length) : null;
+    const directory = relative?.match(/^([^/]+)\//)?.[1];
     const stem = screenFamily(item.name);
-    const family = stem.replace(/^screens\//, "");
+    const family = relative === null ? stem : screenFamily(relative);
     const named = item.screenGroup || directory || (families.has(stem) && family);
     const key = named ? `group:${named}` : `file:${item.name}`;
     if (!groups.has(key)) {
@@ -410,6 +413,11 @@ function buildScreenGroups(screens) {
   return [...groups.values()];
 }
 
+export function storePoster(rel) {
+  const shot = rel.match(/^marketing\/app-store\/([a-z]{2,3}(?:-[a-z0-9]{2,8})*)\/(0*[1-9]\d*)(?:-([a-z]))?\.png$/i);
+  return shot ? { locale: shot[1], number: Number(shot[2]), variant: shot[3]?.toLowerCase() || "" } : null;
+}
+
 export function buildCatalog(records, specified, pageConfig) {
   const catalog = { screens: [], components: [], prototypes: [], "app-store": [], "google-play": [], ads: [], prd: [] };
   const overrides = pageOverrides(pageConfig);
@@ -420,6 +428,7 @@ export function buildCatalog(records, specified, pageConfig) {
     if (!group || !previewExtensions.has(extension)) continue;
     const config = overrideFor(record, overrides);
     const meta = metaOf(record);
+    const isBoard = group === "screens" || storeCategories.includes(group);
     const configuredSection = config?.section ?? meta.section;
     const device = config?.device || meta.device || inferDevice(record.file);
     const preset = DEVICES[device] || DEVICES.mobile;
@@ -427,6 +436,7 @@ export function buildCatalog(records, specified, pageConfig) {
     const order = config ? config.order : meta.order;
     const version = record.page?.componentVersion;
     const preview = record.file.match(/^components\/v\/(\d+)\/([a-z][a-z0-9-]*)\.html$/);
+    const poster = record.poster;
     catalog[group].push({
       name: record.name,
       file: record.file,
@@ -437,14 +447,19 @@ export function buildCatalog(records, specified, pageConfig) {
       section: configuredSection ?? pageSection(record.file),
       ...(version ? { componentVersion: version } : {}),
       ...(version && preview?.[1] === version ? { componentSource: `preview/assets/components/v/${version}/${preview[2]}/index.js` } : {}),
-      ...(group === "screens" ? { screenGroup: configuredSection ?? "" } : {}),
+      ...(isBoard ? { screenGroup: configuredSection ?? "" } : {}),
       order,
       device,
-      ...(group === "screens" && config?.annotations.length ? { annotations: config.annotations } : {}),
-      ...(group === "screens" && config?.description ? { description: config.description } : {}),
+      ...(isBoard && config?.description ? { description: config.description } : {}),
+      ...(isBoard && config?.annotations.length ? { annotations: config.annotations } : {}),
       configuredSize: custom,
       width: custom ? config.width : preset.width,
       height: custom ? config.height : preset.height,
+      ...(poster ? {
+        poster: true, variant: poster.variant, screenGroup: poster.locale, order: poster.number,
+        label: config?.label || `${poster.locale} · ${poster.number}${poster.variant ? "-" + poster.variant : ""}`,
+        width: poster.width, height: poster.height, configuredSize: true,
+      } : {}),
     });
   }
   for (const items of Object.values(catalog)) {
@@ -460,9 +475,15 @@ export function buildCatalog(records, specified, pageConfig) {
       }
     }
     disambiguateLabels(items);
-    items.sort(compareItems);
+    items.sort((a, b) => {
+      if (a.poster && b.poster) return a.order - b.order || a.variant.localeCompare(b.variant, "en") || compareItems(a, b);
+      if (a.poster || b.poster) return a.poster ? -1 : 1;
+      return compareItems(a, b);
+    });
   }
-  catalog.screenGroups = buildScreenGroups(catalog.screens);
+  catalog.screenGroups = buildScreenGroups(catalog.screens, "screens/");
+  catalog.storeGroups = Object.fromEntries(storeCategories.map(category =>
+    [category, buildScreenGroups(catalog[category], `marketing/${category}/`)]));
   catalog.default = pickDefault(catalog.screens, catalog.prototypes, specified);
   const prototypeSpec = pageConfig && typeof pageConfig === "object" && !Array.isArray(pageConfig) ? pageConfig.prototype : undefined;
   catalog.prototype = pickPrototype(catalog.prototypes, prototypeSpec);

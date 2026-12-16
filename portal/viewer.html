@@ -34,39 +34,39 @@
         <a class="brand" href="../">OpenDesignPortal</a>
         <span class="crumb" aria-hidden="true">/</span>
         <h1 class="project-name">{{APP_TITLE}}</h1>
-        <div class="viewer-tabs" role="tablist" aria-label="设计资产">
-          <button type="button" class="tab" role="tab" id="tab-prd" data-category="prd" aria-selected="false">PRD</button>
-          <button type="button" class="tab" role="tab" id="tab-screens" data-category="screens" aria-selected="true">Screens</button>
-          <button type="button" class="tab" role="tab" id="tab-prototypes" data-category="prototypes" aria-selected="false">Prototypes</button>
-          <button type="button" class="tab" role="tab" id="tab-components" data-category="components" aria-selected="false">Components</button>
+        <div class="viewer-tabs" role="tablist" data-i18n-aria-label="assets" aria-label="设计资产">
+          <button type="button" class="tab" role="tab" id="tab-prd" data-i18n="prd" data-category="prd" aria-selected="false">需求文档</button>
+          <button type="button" class="tab" role="tab" id="tab-screens" data-i18n="screens" data-category="screens" aria-selected="true">静态UI</button>
+          <button type="button" class="tab" role="tab" id="tab-prototypes" data-i18n="prototypes" data-category="prototypes" aria-selected="false">轻交互原型</button>
+          <button type="button" class="tab" role="tab" id="tab-components" data-i18n="components" data-category="components" aria-selected="false">组件</button>
           <button type="button" class="tab" role="tab" id="tab-app-store" data-category="app-store" aria-selected="false">App Store</button>
           <button type="button" class="tab" role="tab" id="tab-google-play" data-category="google-play" aria-selected="false">Google Play</button>
-          <button type="button" class="tab" role="tab" id="tab-ads" data-category="ads" aria-selected="false">Ads</button>
+          <button type="button" class="tab" role="tab" id="tab-ads" data-i18n="ads" data-category="ads" aria-selected="false">Ads</button>
         </div>
         <form class="logout-form" method="post" action="/__portal/logout">
-          <button type="submit" class="btn">退出</button>
+          <button type="submit" class="btn" data-i18n="logout">退出</button>
         </form>
       </div>
     </header>
     <main class="viewer-main">
       <div class="canvas-bar">
         <h2 id="page-name" class="page-name"></h2>
-        <select id="screen-picker" aria-label="页面" hidden></select>
-        <button type="button" class="btn" id="screen-copy-url" title="复制当前页面的 24 小时分享链接" hidden>Copy URL</button>
+        <select id="screen-picker" data-i18n-aria-label="page" aria-label="页面" hidden></select>
+        <button type="button" class="btn" id="screen-copy-url" data-i18n="copyUrl" title="复制当前页面的 24 小时分享链接" hidden>Copy URL</button>
         <div class="screen-tools" id="canvas-tools" hidden>
-          <button type="button" class="btn" id="fit">Fit All</button>
-          <button type="button" class="btn" id="reset">重置视图</button>
+          <button type="button" class="btn" id="fit" data-i18n="fit">Fit All</button>
+          <button type="button" class="btn" id="reset" data-i18n="reset">重置视图</button>
           <span id="zoom-readout" class="zoom-readout">100%</span>
         </div>
-        <button type="button" class="btn" id="open-toolbar" disabled>在新窗口打开</button>
+        <button type="button" class="btn" id="open-toolbar" data-i18n="open" disabled>在新窗口打开</button>
         <span id="share-status" role="status" hidden></span>
         <div id="prd-version" class="prd-version" hidden>
-          <button type="button" class="btn prd-version-button" id="prd-version-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="prd-version-menu" aria-label="PRD 版本">
+          <button type="button" class="btn prd-version-button" id="prd-version-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="prd-version-menu" data-i18n-aria-label="version" aria-label="PRD 版本">
             <span id="prd-version-current" class="prd-version-current"></span>
             <span id="prd-version-date" class="prd-version-date" hidden></span>
-            <span id="prd-version-badge" class="prd-version-badge" hidden>Latest</span>
+            <span id="prd-version-badge" data-i18n="latest" class="prd-version-badge" hidden>Latest</span>
           </button>
-          <div id="prd-version-menu" class="prd-version-menu" role="listbox" aria-label="PRD 版本" hidden></div>
+          <div id="prd-version-menu" class="prd-version-menu" role="listbox" data-i18n-aria-label="version" aria-label="PRD 版本" hidden></div>
         </div>
       </div>
       <div class="viewer-workspace">

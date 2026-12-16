@@ -1,0 +1,317 @@
+{
+  "project": "canvas-sample",
+  "browser": "159.0.8154.59",
+  "tests": [
+    {
+      "id": "discovery",
+      "expected": "Authenticated home discovers canvas-sample and unsigned guest requests are protected",
+      "actual": {
+        "label": "CS\nCanvas Sample\n\ncanvas-sample\n\nOpen preview",
+        "guestStatus": 401,
+        "manifest": "OpenDesignPortal"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "groups",
+      "expected": "canvas-sample default group, all 3 groups, both Home versions and clickable actions",
+      "actual": [
+        {
+          "group": "first",
+          "ids": [
+            "screens/first.html"
+          ],
+          "peak": 1,
+          "loading": {
+            "start": 0,
+            "from": "navigation",
+            "total": 0,
+            "firstBitmapMs": 181.30000000074506,
+            "readyMs": 181.30000000074506,
+            "overlayHiddenMs": 364.5
+          }
+        },
+        {
+          "group": "home",
+          "ids": [
+            "screens/home.html",
+            "screens/home_v2.html"
+          ],
+          "peak": 2,
+          "loading": {
+            "start": 465.90000000037253,
+            "from": "group-click",
+            "total": 0,
+            "firstBitmapMs": 98.59999999962747,
+            "readyMs": 98.69999999925494,
+            "overlayHiddenMs": 281.90000000037253
+          }
+        },
+        {
+          "group": "last",
+          "ids": [
+            "screens/last.html"
+          ],
+          "peak": 1,
+          "loading": {
+            "start": 849.0999999996275,
+            "from": "group-click",
+            "total": 0,
+            "firstBitmapMs": 82,
+            "readyMs": 82.09999999962747,
+            "overlayHiddenMs": 265.30000000074506
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "fullscreen",
+      "expected": "Full-screen Loading counts only this group while HTML is pending",
+      "actual": "0 / 2 screens loaded",
+      "status": "PASS"
+    },
+    {
+      "id": "localLoading",
+      "expected": "An identifiable board-level loading indicator appears for a delayed board",
+      "actual": {
+        "states": [
+          "loading",
+          "loading"
+        ],
+        "localIndicators": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "prompt",
+      "expected": "Copy Prompt writes the displayed text and signed HTML opens in a fresh anonymous context",
+      "actual": {
+        "originalPath": "/canvas-sample/screens/home.html",
+        "clipboard": true
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "camera",
+      "expected": "Real drag, wheel zoom, reset and Fit All emit the expected camera state",
+      "actual": [
+        {
+          "zoom": 0.8,
+          "panX": 162.39999999999998,
+          "panY": 129.79999999999995
+        },
+        {
+          "zoom": 0.8,
+          "panX": 232.39999999999998,
+          "panY": 154.79999999999995
+        },
+        {
+          "zoom": 0.8800000000000001,
+          "panX": 247.84,
+          "panY": 158.77999999999997
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "toolbar-copy-url",
+      "expected": "Toolbar Copy URL copies a signed link for the selected original HTML",
+      "actual": {
+        "path": "/canvas-sample/screens/home.html"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "scrolled-action",
+      "expected": "Home v2 action hit-tests and copies its own URL after vertical scrolling and zoom",
+      "actual": {
+        "offset": 20,
+        "originalPath": "/canvas-sample/screens/home_v2.html",
+        "buttons": [
+          {
+            "top": -442.53125,
+            "bottom": -414.53125
+          },
+          {
+            "top": -442.53125,
+            "bottom": -414.53125
+          }
+        ],
+        "intercept": false,
+        "scrollTop": 491,
+        "view": {
+          "zoom": 1.059887979319259,
+          "panX": 92.72727272727269,
+          "panY": -444.58164584230934
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "switch",
+      "expected": "Replace a mounted source during group navigation, restore route after refresh",
+      "actual": [
+        "screens/last.html"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "tab-prd",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 2,
+        "src": "prd/v1.1/index.html"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "tab-prototypes",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 1,
+        "src": "prototypes/index.html"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "tab-components",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 5,
+        "sizes": [
+          {
+            "label": "390 × 268",
+            "height": 268,
+            "css": 268
+          },
+          {
+            "label": "390 × 448",
+            "height": 448,
+            "css": 448
+          },
+          {
+            "label": "390 × 332",
+            "height": 332,
+            "css": 332
+          },
+          {
+            "label": "390 × 239",
+            "height": 239,
+            "css": 239
+          },
+          {
+            "label": "100 × 21",
+            "height": 21,
+            "css": 21
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "tab-app-store",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "tab-google-play",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "tab-ads",
+      "expected": "Open category and validate its catalog content or empty state",
+      "actual": {
+        "count": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "prd-versions",
+      "expected": "Switch PRD versions and read the corresponding document",
+      "actual": [
+        "v1.1",
+        "v1.0"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "projectSwitch",
+      "expected": "Leave a capturing group and load a second project with overlapping IDs through the Portal index",
+      "actual": {
+        "secondProject": "temporary fixture",
+        "rgba": [
+          24,
+          151,
+          106,
+          255
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "prd-download",
+      "expected": "Download a non-HTML attachment from the temporary QA project and compare bytes",
+      "actual": {
+        "fixture": "canvas-qa",
+        "filename": "acceptance.txt"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "canvas-app-store",
+      "expected": "Each store uses its own groups and HTML selection without AI actions",
+      "actual": {
+        "id": "app-store",
+        "groups": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "canvas-google-play",
+      "expected": "Each store uses its own groups and HTML selection without AI actions",
+      "actual": {
+        "id": "google-play",
+        "groups": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ads-list",
+      "expected": "Ads still opens its listing in a new window",
+      "actual": "http://127.0.0.1:51404/canvas-qa/marketing/ads/listing",
+      "status": "PASS"
+    },
+    {
+      "id": "fallback",
+      "expected": "Portal renders the selected group when the base native API is absent",
+      "actual": {
+        "iframeCount": 1,
+        "group": "first"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "static-prompt",
+      "expected": "Copy project instructions from local preview without issuing a signed URL",
+      "actual": {
+        "clipboard": true,
+        "share": false
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "errors",
+      "expected": "No uncaught runtime exceptions across Portal scenarios",
+      "actual": [],
+      "status": "PASS"
+    }
+  ]
+}

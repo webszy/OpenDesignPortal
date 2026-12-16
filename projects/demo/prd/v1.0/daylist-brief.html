@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daylist · Product brief</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: #18181b; font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { max-width: 860px; margin: auto; padding: 40px 24px; }
+    header { display: flex; align-items: center; gap: 12px; }
+    header img { border-radius: 12px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: 34px; letter-spacing: -.03em; line-height: 40px; }
+    h2 { font-size: 22px; line-height: 28px; margin: 28px 0 12px; }
+    header p, small { color: #71717a; font-size: 13px; }
+    .intro { margin: 20px 0; max-width: 72ch; }
+    a { color: inherit; text-underline-offset: 3px; text-decoration-color: #6366f1; }
+    a:hover { color: #6366f1; }
+    .action { font-weight: 600; }
+    section { display: grid; grid-template-columns: 160px 1fr; gap: 16px; border-top: 1px solid #e4e4e7; padding: 14px 0; }
+    b { font-weight: 600; }
+    small { display: block; margin-top: 4px; }
+    code { overflow-wrap: anywhere; font-size: .9em; }
+    aside { background: #f8f9fc; border-radius: 16px; padding: 16px 20px; }
+    aside p + p { margin-top: 8px; }
+    @media (max-width: 600px) {
+      main { padding: 24px 16px; }
+      section { grid-template-columns: 1fr; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="../../assets/icon.svg" width="48" height="48" alt="">
+    <div><p>Product brief · v1.0</p><h1>Daylist</h1></div>
+  </header>
+  <p class="intro">Alex balances work deadlines and errands. Opening a long backlog every morning makes it hard to choose what to do first. Daylist puts today’s tasks and progress together, with a separate view for planning ahead.</p>
+  <a class="action" href="../../#prototypes" target="_top">Try the daily checklist →</a>
+  <h2>What should Alex be able to do?</h2>
+  <section>
+    <b>Get started</b>
+    <div>Explain the purpose of the list. On an empty day, offer a single way to add the first task.
+      <small><a href="../../#screens/screens/onboarding.html" target="_top">Onboarding</a> · <a href="../../#screens/screens/empty-state.html" target="_top">Empty State</a></small>
+    </div>
+  </section>
+  <section>
+    <b>Pick the next task</b>
+    <div>Show four open tasks and two completed ones. The 10:30 AM product brief has high priority. Its detail view should show the notes and the one remaining subtask.
+      <small><a href="../../#screens/screens/today.html" target="_top">Today</a> · <a href="../../#screens/screens/task-detail.html" target="_top">Task Detail</a></small>
+    </div>
+  </section>
+  <section>
+    <b>Plan ahead</b>
+    <div>Show “Prepare weekly notes” as a draft for tomorrow at 9 AM, then as a scheduled task. The calendar shows timed tasks for December 11.
+      <small><a href="../../#screens/screens/add-task.html" target="_top">Add Task</a> · <a href="../../#screens/screens/all-tasks.html" target="_top">All Tasks</a> · <a href="../../#screens/screens/calendar.html" target="_top">Calendar</a></small>
+    </div>
+  </section>
+  <section>
+    <b>Check preferences</b>
+    <div>Keep notifications, appearance and language together, away from the task list.
+      <small><a href="../../#screens/screens/settings.html" target="_top">Settings</a></small>
+    </div>
+  </section>
+  <h2>Prototype acceptance check</h2>
+  <p>Complete the product brief. Progress should change from 2 of 6 to 3 of 6. Undo it, add a new task, then filter by Pending. The new task should appear and progress should read 2 of 7. Reset restores the six samples.</p>
+  <p class="intro">All names and tasks are fictional. Screens show selected examples. The prototype only covers today’s list and keeps changes in memory. Accounts, reminders and task storage are out of scope.</p>
+  <h2>Design and reuse</h2>
+  <aside>
+    <p>Use 390 × 844 screens, system type, 20 px side margins and 16 px card corners. Indigo marks the primary action. A green check and a struck-through title identify completed work.</p>
+    <p>Inspect <a href="../../#components" target="_top">Components</a> for working examples. In a local clone, see <code>projects/demo/DESIGN.md</code> for the full specification and <code>projects/demo/README.md</code> for editing instructions.</p>
+    <p>To start separately, run <code>npm run create-project -- my-app</code> at the repository root. Rebuild and open <code>/my-app/</code>.</p>
+  </aside>
+</main>
+</body>
+</html>

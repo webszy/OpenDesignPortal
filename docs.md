@@ -2,6 +2,8 @@
 
 # OpenDesignPortal
 
+> **Early Preview · Clone. Design. Share.** This guide covers the current implementation. Native canvas rendering is experimental. The architecture and workflow may change. Planned features are outside this walkthrough. Start with the [local demo](#2-quick-start).
+
 This file is the execution reference for humans and coding agents. Product positioning is in [README.md](README.md). Agent behavior rules are in [AGENTS.md](AGENTS.md). An app's own `AGENTS.md` and `DESIGN.md` still govern that app.
 
 Facts below come from this repository. Historical measurements keep their original date, machine, and scope. They are not a performance promise.
@@ -9,7 +11,13 @@ Facts below come from this repository. Historical measurements keep their origin
 ## Contents
 
 1. [Overview](#1-overview)
+   - [Requirements](#requirements)
 2. [Quick Start](#2-quick-start)
+   - [Create your first project](#create-your-first-project)
+   - [Create your first UI](#create-your-first-ui)
+   - [Daily design workflow](#daily-design-workflow)
+   - [AI-assisted design (optional)](#ai-assisted-design-optional)
+   - [Build and share](#build-and-share)
 3. [Architecture](#3-architecture)
 4. [Repository Structure](#4-repository-structure)
 5. [Project Management](#5-project-management)
@@ -24,12 +32,13 @@ Facts below come from this repository. Historical measurements keep their origin
 13. [Authentication and Sharing](#13-authentication-and-sharing)
 14. [Deployment](#14-deployment)
 15. [Testing and Benchmarks](#15-testing-and-benchmarks)
+   - [Known limitations](#known-limitations)
 16. [Troubleshooting](#16-troubleshooting)
 17. [Agent Guide](#17-agent-guide)
 
 ## 1. Overview
 
-OpenDesignPortal is a local-first workspace for designers, developers, and coding agents. Each app lives in its own directory under `projects/`. You can create, edit, preview, build, and deliver projects without installing or running OpenDesign. An optional Cloudflare Worker provides authenticated hosting.
+OpenDesignPortal is an open-source, local-first UI design workspace. Each app lives under `projects/`. Design directly in these files, preview them in the portal and choose whether to self-host. No AI service or third-party design tool is required.
 
 The project name in [AGENTS.md](AGENTS.md) remains `openDesignPortal`, and the product remains OpenDesignPortal. The locked Wrangler 4.171.0 rejects uppercase Worker names. Only the deployment identifier in `wrangler.jsonc` uses lowercase `opendesignportal`.
 
@@ -37,53 +46,111 @@ Design preview pages are HTML, CSS, and JavaScript. The portal does not add an a
 
 | Principle | What it means in this repo |
 | --- | --- |
-| Agent-friendly | Agents read `docs.md` or `docs.zh-CN.md`, `AGENTS.md`, and the target app's `AGENTS.md` and `DESIGN.md`. |
+| Agent Agnostic | Agents read `docs.md` or `docs.zh-CN.md`, `AGENTS.md`, and the target app's `AGENTS.md` and `DESIGN.md`. |
 | Local First | Requirements, specs, screens, and assets stay in the app directory. |
 | Git First | Commit source files and generated sync output that the project rules require. Do not commit secrets or `dist/`. |
-| Serverless First | Optional hosting is one Worker plus static assets. Local design does not require a deploy. |
+| Self-hosted | Optional hosting is one Worker plus static assets. Local design does not require a deploy. |
 
 After installation you can edit and preview local files without an account, an external AI service, or a published site. Dependency downloads, remote assets you choose to use, and deployment may require a network.
 
+### Requirements
+
+Use a terminal, Git, Node.js **22.12.0+** (the minimum declared by locked Wrangler 4.171.0), npm with lockfile v3 support, a text editor and a browser. The root package pins neither npm nor a Node engine. This walkthrough was tested on macOS arm64 with Git 2.55.0, Node 24.19.0, npm 12.2.0 and Chrome 159. Other platforms have not been verified here. Check `git --version`, `node -v` and `npm -v` before starting.
+
+Cloning and a fresh install normally need network access. Install dev dependencies too. The build uses `parse5` and the static server uses `serve-static`. The same install includes Wrangler for Worker tasks and `playwright-core` for browser tests. Neither a hosting account nor a separate CLI install is needed for static preview. With local dependencies and assets you can disconnect and keep editing, building and previewing. Remote fonts, APIs, hosted tools and deployment still need connectivity.
+
 ## 2. Quick Start
 
-### Create and preview a local project
+**Clone.** In a parent directory where `OpenDesignPortal/` does not already exist, clone the repository and enter its root.
 
-Run from the repository root with npm and Node.js 22.12.0 or newer. The locked version of Wrangler sets that minimum. The root `package.json` has no `engines` field.
+```bash
+git clone https://github.com/webszy/OpenDesignPortal.git
+cd OpenDesignPortal
+```
+
+**Start locally.** Run each command from this root. `npm ci` installs from `package-lock.json` and replaces any existing `node_modules/`. After it succeeds, the second command builds the portal and keeps a local server running.
 
 ```bash
 npm ci
-npm run create-project -- focus-timer
-```
-
-`npm ci` installs dependencies from `package-lock.json` and replaces any existing `node_modules/`. The repository also contains `pnpm-lock.yaml`. If you only want to preview an existing workspace, skip the create command.
-
-Use your editor or any coding agent to save a standalone page as `projects/focus-timer/preview/screens/home.html`. Use this minimal example to check automatic discovery.
-
-```html
-<!doctype html><meta charset="utf-8"><title>Focus</title><main>25:00</main>
-```
-
-Save the page and start the local static server.
-
-```bash
 npm run dev:static
 ```
 
-Open the printed loopback URL (usually `http://127.0.0.1:8787/`), select **Focus Timer**, and check the **Focus** screen. The local static server needs no secrets. Copy Prompt works with repository paths. Signed links require the Worker.
+Open the printed address, normally `http://127.0.0.1:8787/`. If that port is busy, use the port printed instead. Open **Demo** at `/demo/`. Look for the Daylist onboarding screen and switch to **02 Today** in Page Groups. This is a UI demo with sample data. Keep this terminal running. Use a second terminal at the same repository root for all commands below. Stop the server with Ctrl+C.
 
-Run `npm run build` to generate `dist/` or to refresh an already running preview. Reload the page after rebuilding. No sync, tool registration, or deployment is needed.
-
-### See the workspace with login
-
-For login and signed link checks, create a gitignored `.dev.vars` as described in [Configuration](#11-configuration). A Worker without the required secrets refuses requests.
+### Create your first project
 
 ```bash
-npm run dev
+npm run create-project -- my-app
+npm run build
 ```
 
-Open the URL Wrangler prints. Log in with `PORTAL_PASSWORD`.
+The first command copies the local template into `projects/my-app/`. The second rebuilds the site. Refresh `/` and open **My App** at `/my-app/`. An empty Screens tab is expected. The Components tab already has examples. See the [project tree](#4-repository-structure) for the generated files. You add `home.html` in the next step.
+
+Use lowercase ASCII letters, digits and single hyphens between words. Start with a letter. See section 5 for reserved names. Keep the folder and `project.json` slug identical. Edit `name` and `desc` there for the card title and search, and `preview/index.html` for the document title. Rebuild after changes. Repeating creation checks an existing app without overwriting it. There is no rename or delete command.
+
+### Create your first UI
+
+**Design.** Read the root `AGENTS.md` and the generated app’s `AGENTS.md` and `DESIGN.md`. The following exercise defines a timer mockup with a single break action. It does not count down. Save the entire example as **`projects/my-app/preview/screens/home.html`**. The filename and location are sufficient for discovery. The title supplies the page label. No registration, extra metadata or CDN is required.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus timer</title>
+  <link rel="stylesheet" href="../assets/components/v/1/styles.css">
+  <script type="module" src="../assets/components/v/1/index.js"></script>
+  <style>
+    main { font-family: var(--odp-font); text-align: center; }
+    output { display: block; margin: var(--odp-space-lg); font-size: 3rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Focus timer</h1>
+    <output id="duration">25:00</output>
+    <odp-button id="pause">Take a break</odp-button>
+  </main>
+  <script type="module">
+    document.querySelector("#pause").addEventListener("click", () => {
+      document.querySelector("#duration").textContent = "05:00";
+    });
+  </script>
+</body>
+</html>
+```
+
+The CSS uses the template’s tokens. Load the stylesheet and module from the **same version** in each document. The module registers `odp-button` and the inline script handles its click. For a local image, put your file at `preview/assets/cover.png` and use `<img src="../assets/cover.png" alt="Cover">` from this screen. Adjust the relative path for nested screens. Keep all referenced files inside this app’s `preview/`.
+
+1. Run `npm run build`. Look for `my-app` in the build summary. Refresh `/my-app/#screens` and select **Focus timer**. The preview should show `25:00`.
+2. Use **Open in new window** to test the original page at `/my-app/screens/home.html`. Click **Take a break** and expect `05:00`. The cached canvas shows a snapshot.
+3. Change `25:00` to `15:00` in the source, save, run `npm run build` again and refresh the viewer. Check the new value. The server does not watch for changes. Leave it running while you rebuild.
+
+### Daily design workflow
+
+- Keep the brief in `prd/v1.0/` and decisions in `DESIGN.md`. For a new approved requirement version, preserve the old directory and put the full updated document in `prd/v1.1/`. See section 8.
+- Compare `home.html` and `home_v2.html` in the same group under `preview/screens/`. Pan and zoom where supported. For a clickable flow use `preview/prototypes/index.html` and open `/my-app/#prototypes`.
+- Check `/my-app/#components` before adding controls. Configure existing components first. For a new reusable component, keep implementation, exports, styles, README and the live example in sync (see section 7).
+- Run `git status --short` to include new files in your review and `git diff -- projects/my-app` to inspect tracked edits. Review the entire tree for sensitive files before committing a milestone. Use a separate slug for each project and switch via `/`.
+
+### AI-assisted design (optional)
+
+Use any agent with local file access. Give it a specific change, review the result in the portal and describe the next iteration. Check what the tool sends off-device before sharing private files. Example prompt for a fresh project:
+
+> Read the root AGENTS.md, then AGENTS.md, DESIGN.md and project.json under projects/my-app/. Inspect component READMEs, tokens and existing screens. Create only projects/my-app/preview/screens/home.html following the timer example in docs.md. Stop if it already exists. Reuse the local v1 button and styles. Ask about missing design decisions. Leave other apps, shared files and the portal framework untouched. Build and verify the page, local assets and break button in the browser. Report changed paths, checks and any failures. Do not deploy or commit.
+
+### Build and share
+
+**Share only if you choose.** Local design is complete at this point.
+
+- **Local preview.** `npm run dev:static` serves only on loopback, without authentication. A localhost link will not give someone else access.
+- **Static build.** `npm run build` replaces `dist/` with the portal, all discovered project previews, assets and PRDs. It also writes `worker/.generated/share-files.json`. Hosting `dist/` alone provides no password checks or signed access.
+- **Self-hosting.** The implemented deployment target is Cloudflare Workers with static assets. Review every project, including private PRDs, business data, credentials and nonpublic resources. Remove sensitive material from deployable content before proceeding. Some screen assets are public (section 13). Verify the account, domain and secrets (sections 11 and 14). Only with explicit authorization run `npm run deploy`. Sign in at your configured domain, open `/my-app/`, select a screen and copy its 24-hour link. Test the link in a signed-out browser. Treat it as a transferable credential.
 
 ## 3. Architecture
+
+### Current architecture
 
 **Core** reads project files directly. The project creator copies the local scaffold. The build discovers previews and PRDs, generates the portal and app pages in `dist/`, and writes `worker/.generated/share-files.json`. The static server and the authenticated Worker use the same build. Handoff can use project files and Copy Prompt without a deployment.
 
@@ -106,7 +173,13 @@ Build copies the html-canvas runtime modules and `styles.css` into `dist/html-ca
 
 Build reads `project.json` for metadata. It does not copy that file, `DESIGN.md`, `AGENTS.md`, `README.md`, `references/`, `shared/`, `.od/`, environment files, or secrets into `dist/`.
 
+### Planned architecture
+
+Vue 3, Vite and TypeScript for the portal, visual editing and broader asset management are development directions. The current portal uses HTML, CSS and JavaScript modules. It discovers files at build time. No Vue toolchain or asset database is required.
+
 ## 4. Repository Structure
+
+Selected paths after the tutorial. For normal design tasks, edit only the target app under `projects/`. The portal, canvas engine, scripts, Worker, template and tests belong to the framework.
 
 ```text
 .
@@ -125,11 +198,34 @@ Build reads `project.json` for metadata. It does not copy that file, `DESIGN.md`
 │   ├── session.js
 │   └── share.js
 ├── components/html-canvas/
+│   ├── tests/
+│   └── benchmark/
 ├── portal/
 ├── shared/
 ├── _template/
 ├── projects/
-└── scripts/
+│   ├── demo/
+│   └── my-app/
+│       ├── project.json
+│       ├── AGENTS.md
+│       ├── DESIGN.md
+│       ├── README.md
+│       ├── prd/
+│       ├── references/
+│       └── preview/
+│           ├── index.html
+│           ├── screens/home.html
+│           ├── assets/components/v/1/
+│           ├── components/v/1/
+│           ├── prototypes/
+│           └── marketing/
+├── scripts/
+│   ├── create-project.mjs
+│   ├── build.mjs
+│   ├── dev.mjs
+│   ├── tests/
+│   └── integrations/opendesign/
+└── dist/
 ```
 
 `_template/` is the scaffold for a new app. It is not a product app. `dist/` is build output and is gitignored.
@@ -150,7 +246,7 @@ An app is a direct child of `projects/` that contains `preview/index.html`. Hidd
 
 | Source | What it is |
 | --- | --- |
-| `portal/index.html` | Portal home. The open control label is `打开预览`. |
+| `portal/index.html`, `portal/i18n.js` | Project search and shared Chinese/English navigation labels. |
 | `portal/viewer.html`, `portal/viewer.js`, `portal/styles.css` | Shared project viewer. |
 | `portal/screen-prompt.js`, `portal/screen-label.js`, `portal/component-frame.js` | Screen prompt, labels, and component measurement. |
 | `portal/favicon.ico`, `portal/assets/` | Icon, logo, and web manifest. |
@@ -170,11 +266,11 @@ Reserved slugs: `shared`, `portal`, `scripts`, `_template`, `dist`, `node_module
 
 Also rejected because they collide with portal asset directories: `assets`, `html-canvas`.
 
-Example slug: `focus-timer`. That name is only an example. It is not an app shipped in this repository.
+Example slug: `my-app`. That name is only an example. It is not an app shipped in this repository.
 
 ### `project.json`
 
-New projects use three fields. For example, `{"slug":"focus-timer","name":"Focus Timer","desc":""}`.
+New projects use three fields. For example, `{"slug":"my-app","name":"My App","desc":""}`.
 
 | Field | Rule |
 | --- | --- |
@@ -187,7 +283,7 @@ Existing projects need no migration. If `project.json` is absent, build uses the
 ### Create a local project
 
 ```bash
-npm run create-project -- <app-name>
+npm run create-project -- my-app
 ```
 
 The command validates the slug and takes the project lock. For a new app, it copies `_template/` into `projects/.opendesignportal-create-*/`, replaces `{{APP_SLUG}}` and `{{APP_TITLE}}` in Markdown, HTML, and JSON, then renames the prepared directory to `projects/<app-name>/`. Edit files here directly. A valid existing directory is checked and left unchanged. Errors stop the command without deleting an existing app.
@@ -206,12 +302,14 @@ Staging and the final rename stay on the same filesystem. One failed app does no
 
 ## 6. OpenDesign Integration
 
-This adapter is off by default. For ordinary HTML projects, continue to [Design Assets](#7-design-assets). Install the external tool and start its local daemon only if you want to import or export with it. Use a single app directory such as `projects/focus-timer/` in OpenDesign. It reads that app's `DESIGN.md`. Keep the repository root outside the binding.
+This adapter is off by default. For ordinary HTML projects, continue to [Design Assets](#7-design-assets). Install the external tool and start its local daemon only if you want to import or export with it. Use a single app directory such as `projects/my-app/` in OpenDesign. It reads that app's `DESIGN.md`. Keep the repository root outside the binding.
+
+Run the optional adapter scripts directly with Node.js from the repository root. The portal no longer exposes these commands or the `sync` alias in `package.json`.
 
 ```bash
-npm run opendesign:check
-npm run opendesign:bind -- focus-timer
-npm run opendesign:sync -- focus-timer
+node scripts/integrations/opendesign/cli.mjs
+node scripts/integrations/opendesign/bind.mjs my-app
+node scripts/integrations/opendesign/sync.mjs my-app
 npm run build
 ```
 
@@ -226,7 +324,7 @@ Commit OpenDesign project files: `.od/`, `.od-manifest.json`, `.od-frames/`, and
 ### CLI discovery
 
 ```bash
-npm run opendesign:check
+node scripts/integrations/opendesign/cli.mjs
 ```
 
 This prints the selected entry path and the version read from the nearest package whose name is `open-design`, `open-design-packaged-app`, or `@open-design/daemon`. It does not register a project.
@@ -272,11 +370,11 @@ Large CLI stdout is written to a temp file under the OS temp directory (`opendes
 ### Optional OpenDesign sync
 
 ```bash
-npm run opendesign:sync -- <app-name>
-npm run opendesign:sync -- --all
+node scripts/integrations/opendesign/sync.mjs my-app
+node scripts/integrations/opendesign/sync.mjs --all
 ```
 
-`npm run sync` remains a compatibility alias for this adapter command. Omitting the slug or using `--all` selects only apps with an existing ID or a pending binding. Ordinary local projects are skipped. Use `npm run opendesign:bind -- <app-name>` to register an app first.
+Omitting the slug or using `--all` selects only apps with an existing ID or a pending binding. Ordinary local projects are skipped. Use `node scripts/integrations/opendesign/bind.mjs my-app` to register an app first.
 
 | Sync | Behavior |
 | --- | --- |
@@ -390,6 +488,11 @@ Opening a project lands on Screens.
 | `marketing/ads/` | ads | Ads |
 | Other HTML | screens | Screens |
 
+App Store and Google Play display HTML boards in separate canvases grouped by folder or configured group. Copied store links require sign-in. Ads retain their file list.
+
+App Store also reads numbered PNGs from `preview/marketing/app-store/<locale>/` at their original dimensions. Within each language, `1.png`, `1-a.png`, and `1-b.png` share a row. The next number starts a new row. Use single-letter suffixes a–z. Matching SVGs are editable sources and do not appear as boards.
+
+
 Listed extensions: HTML, SVG, common bitmaps, MP4, WebM, and PDF. Outside a category directory, only HTML is listed. `.gitkeep` is not deployed. `preview/index.html` is not a canvas page.
 
 Portal card:
@@ -465,7 +568,7 @@ Components:
 - The card padding is 16px above and below the iframe. That padding is on the card, not inside the component document.
 - Images, video, and PDF in the components folder stay in a file list under the cards.
 
-App Store, Google Play, and Ads are grouped file lists. A click opens a new window. Empty categories show an empty state.
+Ads use a file list. Store categories use the grouped previews described above.
 
 ### What not to hand-edit
 
@@ -518,7 +621,7 @@ Automatic layout uses a 64px gap and 4 columns unless the host changes it. The l
 
 ### Compatibility and limits
 
-- Chrome 157 and newer expose the API by default. Chromium 147–156 and Brave Stable need `chrome://flags/#canvas-draw-element`. Other browsers have no API, so Screens use the iframe layout.
+- **Experimental.** The viewer checks `requestPaint` and `drawElementImage` at runtime. If unsupported, the portal falls back to frames. Browser observations below are historical and do not guarantee compatibility.
 - The canvas sets both `layoutsubtree` and `content="drawable"`. Each painted element is a direct child of the canvas and is marked `drawable`. Chrome 157 uses the latter pair. Older Chromium builds only understand `layoutsubtree` and a direct child. The component uses Light DOM because a shadow root is not part of that child tree.
 - Painting happens in the `paint` event. Pan, zoom, size changes, and iframe loads each call `requestPaint()` once. The `paint` callback does not call `requestPaint()` again.
 - Pan and zoom are canvas transforms. The iframe keeps the catalog CSS viewport, so media queries use that size. The target width and the zoom transform are not stacked.
@@ -553,47 +656,75 @@ Official references cited by the component notes: [Chrome concepts](https://deve
 
 ## 10. Commands
 
-Run these from the repository root. `npm run <script> -- <args>` forwards `<args>` to that script.
+All commands run from the repository root (`.`). Append npm options after `--`. For Node scripts append arguments directly. Use one argument alternative at a time. A dash means no additional argument is needed. The build effects below include replacing `dist/` and writing `worker/.generated/share-files.json`.
 
-| Script | Command | Local or remote |
-| --- | --- | --- |
-| `create-project` | `node scripts/create-project.mjs` | Local files only |
-| `test` | `node --test scripts/tests/*.test.mjs` | Local |
-| `test:components` | `node --test scripts/tests/native-components.browser.mjs` | Local Chrome, temporary projects and loopback HTTP |
-| `opendesign:check` | `node scripts/integrations/opendesign/cli.mjs` | Optional CLI discovery |
-| `opendesign:bind` | `node scripts/integrations/opendesign/bind.mjs` | Optional folder registration |
-| `opendesign:sync`, `sync` | `node scripts/integrations/opendesign/sync.mjs` | Optional export via local daemon |
-| `opendesign:publish` | `node scripts/integrations/opendesign/publish.mjs` | Optional sync, then build and remote deployment |
-| `build` | `node scripts/build.mjs` | Local files only |
-| `dev` | build, then `wrangler dev --local --ip 127.0.0.1 --no-infer-origin-from-routes` | Local Worker |
-| `dev:static` | build, then `node scripts/dev.mjs` | Local static server |
-| `deploy` | `node scripts/build.mjs --deploy` | Build locally, then `wrangler deploy` |
-| `publish` | `node scripts/publish.mjs` | Build local files and deploy the portal |
-| `test:canvas` | `node components/html-canvas/tests/run-all.mjs` | Local |
-| `test:canvas:unit` | `node --test` on `scripts/tests/renderer.test.mjs` and `scripts/tests/artboard-cache.test.mjs` | Local |
-| `test:canvas:integration` | `node --test` on `components/html-canvas/tests/integration.test.mjs` and `scripts/tests/screen-groups.test.mjs` | Local |
-| `test:canvas:e2e` | `node components/html-canvas/tests/run-e2e.mjs` | Local browser |
-| `test:canvas:portal` | `npm run build`, then `node components/html-canvas/tests/run-portal.mjs` | Local browser. Uses a temporary fixture if `walk-earn` is absent. |
-| `benchmark:canvas` | `node components/html-canvas/benchmark/review.mjs` | Local browser |
-| `benchmark:canvas:regression` | `node components/html-canvas/benchmark/regression.mjs` | Local browser |
-| `benchmark:canvas:report` | `node components/html-canvas/benchmark/summarize-regression.mjs` | Local files |
-| `test:canvas:acceptance` | `node components/html-canvas/tests/run-acceptance.mjs` | Local browser |
-| `benchmark:canvas:stress` | `node components/html-canvas/benchmark/review.mjs --stress` | Local browser |
-| `test:canvas:virtualization` | `node components/html-canvas/tests/virtualization-smoke.mjs` | Local browser |
+For the exact entry points and chained commands, see [package.json](package.json). Tests use local fixtures. The browser suites need a Chrome installation or a compatible executable selected via `CHROME_BIN`.
+
+### Everyday design
+
+| Command | Purpose | Directory | Arguments | Output | Side effects |
+| --- | --- | --- | --- | --- | --- |
+| `npm ci` | Install locked dependencies | `.` | — | Installation summary | Replaces node_modules/ |
+| `npm run create-project -- my-app` | Create project | `.` | `my-app` | My App | New projects/my-app/ only |
+| `npm run dev:static` | Preview locally | `.` | `--port N / -p N` | Loopback URL | Build + HTTP server |
+
+### Build, Worker development and deployment
+
+| Command | Purpose | Directory | Arguments | Output | Side effects |
+| --- | --- | --- | --- | --- | --- |
+| `npm run build` | Generate site | `.` | — | Project and file counts | Replaces dist/ and share manifest |
+| `npm run dev` | Test login locally | `.` | `--port N` | Worker URL | Build + local Wrangler state |
+| `npm run deploy` | Deploy all apps | `.` | — | Wrangler result | Build + remote update, approval required |
+
+### Tests and maintenance
+
+| Command | Purpose | Directory | Arguments | Output | Side effects |
+| --- | --- | --- | --- | --- | --- |
+| `npm test` | Repository tests | `.` | — | Node test summary | Temporary fixtures |
+| `npm run test:components` | Component interactions | `.` | — | Browser assertions | Temporary apps and server |
+| `npm run test:canvas` | Run four suites | `.` | — | Combined exit status | All four effects below |
+| `npm run test:canvas:unit` | Renderer and cache | `.` | — | Node test summary | No report file |
+| `npm run test:canvas:integration` | Integration and groups | `.` | — | Node test summary | Local tests |
+| `npm run test:canvas:e2e` | Canvas in browser | `.` | — | Case results | Writes canvas-e2e.json |
+| `npm run test:canvas:portal` | Viewer and local Worker | `.` | — | Case results | Build + canvas-portal.json |
+| `npm run test:canvas:virtualization` | Viewport smoke test | `.` | — | Browser metrics | Writes virtualization-smoke.json |
+| `npm run test:canvas:acceptance` | Device checks | `.` | `--headed` | devices.json or headed.json | Report directory and screenshots |
+
+### Benchmarks
+
+| Command | Purpose | Directory | Arguments | Output | Side effects |
+| --- | --- | --- | --- | --- | --- |
+| `npm run benchmark:canvas` | Compare baseline | `.` | `--stress` | Measurements | Writes canvas-benchmark.json by default |
+| `npm run benchmark:canvas:stress` | 200 boards by default | `.` | — | Measurements | Writes canvas-benchmark-stress.json |
+| `npm run benchmark:canvas:regression` | Regression runs | `.` | `--job=pilot --counts=12 --repeats=1 --resume` | Run data | Writes reports and checksums |
+| `npm run benchmark:canvas:report` | Summarize saved runs | `.` | — | CSV, JSON, Markdown | Overwrites summaries |
+
+### Optional integration only
+
+| Command | Purpose | Directory | Arguments | Output | Side effects |
+| --- | --- | --- | --- | --- | --- |
+| `node scripts/integrations/opendesign/cli.mjs` | Check optional CLI | `.` | — | Version and path | Probes local CLI |
+| `node scripts/integrations/opendesign/bind.mjs` | Register folder | `.` | `my-app` | Binding status | External registration + local metadata |
+| `node scripts/integrations/opendesign/sync.mjs` | Export designs | `.` | `my-app / --all` | Sync status | Replaces synced/ on success |
+| `node scripts/integrations/opendesign/publish.mjs` | Sync then deploy | `.` | `my-app / --all` | Deployment status | Remote update of entire site, approval required |
+| `node scripts/integrations/opendesign/check-local-binding.mjs` | Historical walk-earn only | `.` | — | opendesign.json | Temporary export and report |
+
+For `create-project`, replace the example slug in place. For the optional sync and publish scripts, omitting the slug selects all eligible projects. See section 6 before using them. The historical diagnostic requires a project absent from this checkout.
+
+Run report-producing scripts in a disposable checkout. Output files can overwrite previous runs. Acceptance and regression scripts default to `components/html-canvas/benchmark/reports/phase01-03-full-regression/`. Set `CANVAS_ACCEPTANCE_DIR` to a fresh path. The two legacy review benchmarks require Git object `2b43946`. Check `git cat-file -t 2b43946` first. This object is absent in the tested clone.
 
 ### Side effects
 
 | Command | Writes | Failure |
 | --- | --- | --- |
 | `create-project` | A new `projects/<slug>/` only if absent. | See [Project Management](#5-project-management). Exit code 1. |
-| `opendesign:bind` | External folder registration and local binding fields. | Check pending registration before retrying. |
-| `opendesign:sync`, `sync` | `preview/synced/`, binding files, locks, and staging directories. | Previous synced preview kept. Exit code 1. |
+| `node scripts/integrations/opendesign/bind.mjs` | External folder registration and local binding fields. | Check pending registration before retrying. |
+| `node scripts/integrations/opendesign/sync.mjs` | `preview/synced/`, binding files, locks, and staging directories. | Previous synced preview kept. Exit code 1. |
 | `build` | Deletes `dist/`, then recreates it. Writes `worker/.generated/share-files.json`. | Broken screen references exit 1 after printing `错误：`. Warnings for a missing default page, missing page-config file, or missing prototype do not fail the build. |
 | `dev` | Same as build, then a local Wrangler process. | Wrangler prints bind or config errors. Missing `PORTAL_PASSWORD` or `SESSION_SECRET` makes the Worker return the config error page. |
 | `dev:static` | Same as build, then a Node static server. | If port 8787 is busy and no port was requested, it listens on an ephemeral port and prints that URL. A requested busy port fails. |
 | `deploy` | Build, then remote `wrangler deploy`. | Non-zero wrangler status stops the process. Does not read `.dev.vars` into production secrets. |
-| `publish` | Same as `deploy` with no arguments. | Rejects legacy sync arguments before deployment. |
-| `opendesign:publish` | Adapter sync followed by a full portal deployment. | Stops on a failed step or no eligible projects. |
+| `node scripts/integrations/opendesign/publish.mjs` | Adapter sync followed by a full portal deployment. | Stops on a failed step or no eligible projects. |
 
 All deployment and publishing commands change the remote Worker. Run them only on explicit request.
 
@@ -628,10 +759,10 @@ The Worker reads:
 | Name | Required | Use |
 | --- | --- | --- |
 | `PORTAL_PASSWORD` | Yes, for any Worker request | The single shared password. There is no username, database, or third-party login. |
-| `SESSION_SECRET` | Yes | HMAC key for the session cookie. A Base32 random string. |
+| `SESSION_SECRET` | Yes | HMAC key for the session cookie. Use a random value, for example a Base32 string. |
 | `SHARE_SECRET` | Required to issue or verify share links | Separate random secret. Rotating it invalidates existing share links immediately. |
 
-Generate a 32-byte Base32 `SESSION_SECRET` (56 characters, including padding `=`):
+With Python 3 (optional), generate a 32-byte Base32 `SESSION_SECRET` (56 characters, including padding `=`):
 
 ```bash
 python3 -c 'import os,base64; print(base64.b32encode(os.urandom(32)).decode())'
@@ -676,6 +807,8 @@ Changing `PORTAL_PASSWORD` or `SESSION_SECRET` invalidates cookies already issue
 Per-file meta `opendesignportal-label`, `opendesignportal-group`, `opendesignportal-device`, and `opendesignportal-order` are read and then overridden by `#opendesignportal-pages`.
 
 ## 12. Local Development
+
+For local login, fill the three values in `.dev.vars` (section 11), run `npm run dev -- --port 54431` on a free port, open the printed URL and enter `PORTAL_PASSWORD`. Test a signed link without a session. Use only disposable local values.
 
 Two local servers exist. They are not interchangeable.
 
@@ -745,11 +878,10 @@ Deployment is optional and remote. Do not run it without an explicit request.
 | Command | Effect |
 | --- | --- |
 | `npm run deploy` | `node scripts/build.mjs --deploy`. Builds, then `wrangler deploy` from `node_modules/.bin/wrangler`. |
-| `npm run publish` | Same full-site build and deployment from local files as `npm run deploy`. Skips external sync, even if a project has a historical binding. |
-| `npm run opendesign:publish -- <app-name>` | Sync that app through the adapter, then build and deploy the **entire portal**. |
-| `npm run opendesign:publish` or `npm run opendesign:publish -- --all` | Sync all apps with an ID or pending binding, then build and deploy the entire portal. Stops if none qualify or any step fails. |
+| `node scripts/integrations/opendesign/publish.mjs my-app` | Sync that app through the adapter, then build and deploy the **entire portal**. |
+| `node scripts/integrations/opendesign/publish.mjs` or `node scripts/integrations/opendesign/publish.mjs --all` | Sync all apps with an ID or pending binding, then build and deploy the entire portal. Stops if none qualify or any step fails. |
 
-**Update existing automation** that relied on automatic exports before deployment. The old `npm run publish -- <app-name>` and `npm run publish -- --all` commands now reject those arguments without deploying. To refresh exports use the corresponding `opendesign:publish` command. Review all app previews before publishing. A slug limits the sync step only.
+Use `npm run deploy` with no extra arguments. This deploys the entire current workspace without external sync. A slug passed to the optional adapter limits sync only.
 
 The deploy command does not upload `.dev.vars`. Production passwords must already be secrets, or login returns the config error page.
 
@@ -764,6 +896,8 @@ Login on the deployed site needs `PORTAL_PASSWORD` and `SESSION_SECRET`. Share l
 `worker/.generated/share-files.json` lists the screen URLs and public asset URLs for that build. A screen that computes asset names in script can declare those files with a relative preload so the reference scan can see them.
 
 ## 15. Testing and Benchmarks
+
+**Preview check (2026-12-15).** In a disposable copy, `npm test`, `npm run test:canvas` and `npm run test:canvas:virtualization` passed. The dialog event sequence in `npm run test:components` failed on the first run and passed on a separate rerun. Record both results if this recurs. No live deployment was tested.
 
 ### Stage 05 · 2026-12-12
 
@@ -781,11 +915,11 @@ Tests and benchmarks are local. They do not deploy. Several browser suites need 
 
 `npm run test:canvas` runs unit, integration, e2e, and portal in sequence and preserves a failing status. It does not stop the later suites when an earlier one fails.
 
-`npm run test:canvas:acceptance -- --headed` is the headed acceptance entry. `CANVAS_ACCEPTANCE_DIR` selects a fresh measurement directory. `--resume` skips completed rounds for the same workspace, browser, script, and arguments. A failed round stays in that directory. A new audit uses a new directory.
+`npm run test:canvas:acceptance -- --headed` is the headed acceptance entry. `CANVAS_ACCEPTANCE_DIR` selects a fresh measurement directory. For regression jobs only, `--resume` skips completed rounds for the same workspace, browser, script, and arguments. A failed round stays in that directory. A new audit uses a new directory.
 
-`npm run benchmark:canvas:regression -- --job=matrix|budget|soak|lod` runs one regression job. `npm run benchmark:canvas:report` rebuilds CSV and markdown from saved runs.
+Example regression command: `npm run benchmark:canvas:regression -- --job=pilot`. Choose one of `pilot`, `matrix` (default), `budget`, `soak` or `lod`. Use `npm run benchmark:canvas:report` with a complete set of saved inputs.
 
-Environment names used by those scripts and by [components/html-canvas/benchmark/README.md](components/html-canvas/benchmark/README.md): `CANVAS_ACCEPTANCE_DIR`, `CANVAS_E2E_RESULTS`, `CANVAS_SMOKE_RESULTS`, `CANVAS_PORTAL_RESULTS`, `COUNTS`, and `PORT`.
+Environment names used by those scripts and by [components/html-canvas/benchmark/README.md](components/html-canvas/benchmark/README.md): `CANVAS_ACCEPTANCE_DIR`, `CANVAS_E2E_RESULTS`, `CANVAS_SMOKE_RESULTS`, `CANVAS_PORTAL_RESULTS`, `CANVAS_COUNTS`, `CANVAS_RESULTS`, `CANVAS_PHASE2`, `CANVAS_RESUME`, and `PORT`.
 
 ### Historical page-group record
 
@@ -837,10 +971,21 @@ Walk Earn Home group, same day, same 12 screens, median of three runs:
 
 The sum of first-valid-paint times across 11 groups was 748.7 ms old and 1,006.6 ms cached. Most groups had one page, so the first capture added time when switching groups.
 
+### Known limitations
+
+- Editing is file-based. There is no built-in visual editor, real-time coediting, user directory or per-project access control. Git history requires your own commits. Assets live in folders. External dependencies can break offline use.
+- Native painting is experimental. Test interaction in the original HTML page. The local Worker and static server were exercised locally. Production deployment, GitHub Pages, Vercel and subpath hosting are **not verified**.
+
 ## 16. Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
+| `npm ci` fails | Run `node -v` and `npm -v`, verify `package-lock.json` is present and check registry connectivity. If the lock and package disagree, use matching versions from the same checkout. Retry `npm ci` with dev dependencies. |
+| Server fails to start | Run `npm run build` separately to isolate errors. For an occupied explicit port, try `npm run dev:static -- --port 8000` on a free port. Open the printed URL. |
+| Missing app or stale preview | Check `projects/my-app/preview/index.html` and the slug. Run `npm run build`, confirm the app count and reload `/` with search cleared. Edit sources, never `dist/`. |
+| Missing page or assets | Open `/my-app/screens/home.html` directly. Inspect Network for 404s, check exact case and relative paths, then check the Screens group and any `screens.config.js` overrides. |
+| Plain component text | Open `/my-app/#components`. Verify both v1 entries return 200, the script uses `type="module"` and the page console has no module errors. Use HTTP instead of `file://`. |
+| Hosted assets return 404 or login HTML | Check the request path against `dist/`. Serve from the domain root. Compare signed and logged-in access with `worker/.generated/share-files.json`. Correct source references and rebuild before an authorized redeploy. |
 | `<slug> 被锁定` | Wait for the current project operation. If that process is gone, remove the empty `.opendesignportal-<slug>.lock` directory and retry. |
 | Build prints `错误：` and exits 1 | A screen reference does not resolve, or a synced manifest entry is missing. The message includes the path. |
 | Build warns about a default page or prototype | The meta or page-config path is not in the catalog. The build still finishes. |
@@ -848,7 +993,7 @@ The sum of first-valid-paint times across 11 groups was 748.7 ms old and 1,006.6
 | Login returns 429 | The `LOGIN_LIMIT` binding counted 10 attempts in 60 seconds for that IP. |
 | Login returns 503 | The limiter binding is missing or threw. This fails closed. |
 | Copy Prompt contains only file paths | Expected in static preview. To issue a signed URL, use the authenticated Worker and check `SHARE_SECRET`. |
-| Canvas is blank and the browser is not Chrome 157+ | Expect the iframe fallback in the portal. The component event is `unsupported`. |
+| Blank canvas | Check the original URL and console. Without native support, expect the portal iframe fallback after `unsupported`. |
 | A screen looks clipped or missing images in the canvas | See the snapshot limits in [HTML Canvas](#9-html-canvas). Cross-origin images, `url()` assets, and `display: none` content are not painted. |
 | `npm run dev` and `dev:static` disagree about ports | They are different servers. See [Local Development](#12-local-development). |
 
@@ -856,7 +1001,7 @@ The sum of first-valid-paint times across 11 groups was 748.7 ms old and 1,006.6
 
 | Symptom | What to check |
 | --- | --- |
-| `找不到支持项目、文件及 HTML 导出的 OpenDesign CLI` | Install OpenDesign, or set `OPEN_DESIGN_CLI` to `daemon-cli.mjs` or a compatible `od`. Run `npm run opendesign:check`. |
+| `找不到支持项目、文件及 HTML 导出的 OpenDesign CLI` | Install OpenDesign, or set `OPEN_DESIGN_CLI` to `daemon-cli.mjs` or a compatible `od`. Run `node scripts/integrations/opendesign/cli.mjs`. |
 | `系统 od 不能用作 OpenDesign CLI` | `PATH` resolved to `/usr/bin/od` or `/bin/od`. Set `OPEN_DESIGN_CLI`. |
 | `无法连接 OpenDesign Daemon` | Open the desktop app. Confirm `OD_DAEMON_URL` or `OD_SIDECAR_CLIENT_ENDPOINT` if you overrode them. |
 | `同一目录已关联多个 OpenDesign 项目` | Put the correct `openDesignProjectId` in that app's `project.json`. |
@@ -869,11 +1014,13 @@ Read [AGENTS.md](AGENTS.md) before editing. For an app task, also read that app'
 
 Do not deploy, publish, or run `wrangler secret put` unless the user explicitly asks. Do not commit secrets, `.dev.vars`, or conversation logs.
 
+**Quick reference.** Follow the root and app rules first. For `my-app` use `projects/my-app/preview/screens/home.html` and the two matching v1 imports in [Create your first UI](#create-your-first-ui). Keep changes out of `portal/`, `components/html-canvas/`, `scripts/`, `worker/`, `_template/` and unrelated projects. Verify `/my-app/#screens` and the original page. For component edits run `npm run test:components`. For authorized Core or integration boundary changes run `npm test` and `npm run build`. Report failed or skipped checks separately.
+
 ### Edit and verify an app
 
 Use the [Component Reuse Protocol](AGENTS.md#component-reuse-protocol) for screens and prototypes. Copy Prompt includes the detected component entry when available. For a historical page follow its actual imports. Keep the receiving codebase's own conventions when implementing a handoff elsewhere.
 
-1. For a fresh checkout, run `npm ci` from the repository root. For a new project, choose a valid slug and run `npm run create-project -- <app-name>`. Existing projects can be edited directly.
+1. For a fresh checkout, run `npm ci` from the repository root. For a new project, replace `my-app` in `npm run create-project -- my-app` with the requested slug. Existing projects can be edited directly.
 2. Read the app rules, `project.json` if present, the relevant `prd/` version, and the existing preview files. Check `preview/index.html` for page settings and `screens.config.js` for screen overrides. Keep each app's visual decisions separate.
 3. Make scoped source edits within that app. Put runnable files in [Design Assets](#7-design-assets) locations. Use relative paths under `preview/`. Keep original references and historical requirements intact.
 4. Start `npm run dev:static` or rebuild with `npm run build` and reload a running server. Open `/` and `/<app-name>/`. Verify the affected tabs, links, and asset requests in a browser. For login and signed sharing, use `npm run dev` with local secrets.
@@ -891,8 +1038,7 @@ Put a new formal requirements version in a new `prd/vX.Y/` directory with the fu
 ### Actions that need an explicit yes
 
 - `npm run deploy`
-- `npm run publish`
-- `npm run opendesign:publish`
+- `node scripts/integrations/opendesign/publish.mjs`
 - `npx wrangler secret put …`
 - Editing another app or `shared/`
 - Deleting an app directory, a PRD version, or a lock that might still be live

@@ -9,6 +9,7 @@ import {dirname,join} from 'node:path';
 import {unstable_dev} from 'wrangler';
 import {openBrowser} from './browser.mjs';
 import {buildPortalFixture, withStaticPreview} from '../../../scripts/tests/portal-fixture.mjs';
+import {buildCatalog} from '../../../scripts/catalog.mjs';
 
 // The second project exists only in the temporary asset binding for this test.
 async function fixtureAssets(root) {
@@ -19,20 +20,25 @@ async function fixtureAssets(root) {
   projects.projects.push({name:'Canvas QA',slug:'canvas-qa',href:'canvas-qa/'});
   await writeFile(home,replace(html,'opendesignportal-projects',projects));
   const viewer=await readFile(join(assets,'walk-earn/index.html'),'utf8');
-  const item={file:'screens/home.html',href:'screens/home.html',name:'home',label:'QA temporary board',kind:'html',width:390,height:844,screenGroup:'home'};
+  const item={file:'screens/home.html',label:'QA temporary board',group:'home'};
   await mkdir(join(assets,'canvas-qa/screens'),{recursive:true});
   await writeFile(join(assets,'canvas-qa/screens/home.html'),'<style>body{margin:0;background:#18976a}</style>');
   const file='prd/acceptance.txt';
   const attachment={file,href:file,filename:'acceptance.txt',kind:'text',group:'prd'};
   await mkdir(join(assets,'canvas-qa/prd'),{recursive:true});
   await writeFile(join(assets,'canvas-qa',file),'Canvas QA attachment\n');
-  const catalog={screens:[item],screenGroups:[{id:'home',label:'home',files:[item.file]}],prd:[attachment]};
+  const records=[{file:item.file,name:item.file}];
   for(const category of ['app-store','google-play','ads']){
-    const file=`marketing/${category}/listing.txt`;
-    await mkdir(join(assets,'canvas-qa/marketing',category),{recursive:true});
-    await writeFile(join(assets,'canvas-qa',file),`QA ${category}`);
-    catalog[category]=[{file,href:file,kind:'text',label:'listing.txt',group:category}];
+    const files=category==='ads'?['listing.html']:['en/1.html','en/2.html','fr/1.html'];
+    for(const name of files){
+      const file=`marketing/${category}/${name}`;
+      await mkdir(dirname(join(assets,'canvas-qa',file)),{recursive:true});
+      await writeFile(join(assets,'canvas-qa',file),`<!doctype html><body>QA ${category} ${name}</body>`);
+      records.push({file,name:file});
+    }
   }
+  const catalog=buildCatalog(records,'',{screens:[item]});
+  catalog.prd=[attachment];
   await writeFile(join(assets,'canvas-qa/index.html'),replace(viewer,'opendesignportal-catalog',catalog));
   return assets;
 }
@@ -61,7 +67,7 @@ try {
     persist:false,logLevel:'error',vars:{PORTAL_PASSWORD:password,SHARE_SECRET:randomBytes(32).toString('hex'),SESSION_SECRET:randomBytes(32).toString('hex')},
     experimental:{disableExperimentalWarning:true,disableDevRegistry:true,watch:false,liveReload:false}});
   const origin=`http://127.0.0.1:${worker.port}`;
-  browser=await openBrowser();const context=await browser.newContext({viewport:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write']});
+  browser=await openBrowser();const context=await browser.newContext({locale:"en-US",viewport:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write']});
   const page=await context.newPage();page.setDefaultTimeout(8000);const errors=[];
   const allowedOrigins=new Set([origin]);
   if (!walkEarn) context.on('request',request=>{
@@ -230,8 +236,14 @@ try {
     const route=page.url();const ids=(await boards()).map(b=>b.id);await page.reload();await ready();assert.equal(page.url(),route);assert.deepEqual((await boards()).map(b=>b.id),ids);return ids;
   });
   for(const category of ['prd','prototypes','components','app-store','google-play','ads'])await test('tab-'+category,'Open category and validate its catalog content or empty state',async()=>{
-    await page.locator('#tab-'+category).click();assert.equal(await page.locator('#tab-'+category).getAttribute('aria-selected'),'true');assert.equal(await page.locator('html-canvas').count(),0);
-    const count=await page.evaluate(k=>JSON.parse(document.querySelector('#opendesignportal-catalog').textContent)[k].length,category);
+    await page.locator('#tab-'+category).click();assert.equal(await page.locator('#tab-'+category).getAttribute('aria-selected'),'true');
+    const store=['app-store','google-play'].includes(category);
+    const count=await page.evaluate(({category,store})=>{
+      const items=JSON.parse(document.querySelector('#opendesignportal-catalog').textContent)[category];
+      return store?items.filter(item=>item.kind==='html').length:items.length;
+    },{category,store});
+    if(store&&count){await ready();assert.equal(await page.locator('.screen-prompt-button').count(),0);return {count};}
+    assert.equal(await page.locator('html-canvas').count(),0);
     if (!walkEarn && ['prd','prototypes','components'].includes(category)) assert.ok(count>0);
     if(!count){assert.ok(await page.locator('#stage .empty-state').isVisible());return {count};}
     if(category==='prototypes')assert.equal(await page.locator('#stage iframe').count(),1);
@@ -268,14 +280,26 @@ try {
     assert.equal(download.suggestedFilename(),'acceptance.txt');assert.equal(await readFile(await download.path(),'utf8'),'Canvas QA attachment\n');
     return {fixture:'canvas-qa',filename:download.suggestedFilename()};
   });
-  await test('marketing-lists','Each populated temporary listing links to its own asset',async()=>{
-    const paths=[];
-    for(const id of ['app-store','google-play','ads']){
-      await page.locator('#tab-'+id).click();const link=page.locator('#stage a'),href=await link.getAttribute('href');
-      const popup=context.waitForEvent('page',{timeout:8000});await link.click();const asset=await popup;
-      try{await asset.waitForLoadState();assert.equal(await asset.locator('body').innerText(),'QA '+id);paths.push(href);}
-      finally{await asset.close();}
-    }return paths;
+  for(const id of ['app-store','google-play'])await test('canvas-'+id,'Each store uses its own groups and HTML selection without AI actions',async()=>{
+    await page.locator('#tab-'+id).click();await ready();
+    const prefix=`marketing/${id}/`;
+    assert.deepEqual((await boards()).map(board=>board.id),[prefix+'en/1.html',prefix+'en/2.html']);
+    assert.equal(await page.locator('.screen-prompt-button').count(),0);
+    await page.locator('#screen-picker').selectOption(prefix+'en/2.html');
+    assert.equal(new URL(page.url()).hash,'#'+id+'/'+prefix+'en/2.html');
+    assert.equal(await page.locator('#open-toolbar').getAttribute('data-href'),prefix+'en/2.html');
+    await group('fr').click();await ready();await page.reload();await ready();
+    assert.deepEqual((await boards()).map(board=>board.id),[prefix+'fr/1.html']);
+    await page.goBack();await ready();
+    assert.equal(await page.locator('#screen-picker').inputValue(),prefix+'en/2.html');
+    return {id,groups:await page.locator('.screen-group').count()};
+  });
+  await test('ads-list','Ads still opens its listing in a new window',async()=>{
+    await page.locator('#tab-ads').click();
+    const popup=context.waitForEvent('page',{timeout:8000});
+    await page.locator('#stage a').click();const asset=await popup;
+    try{await asset.waitForLoadState();assert.equal(await asset.locator('body').innerText(),'QA ads listing.html');return asset.url();}
+    finally{await asset.close();}
   });
   await test('fallback','Portal renders the selected group when the base native API is absent',async()=>{
     const fallback=await context.newPage();fallback.on('pageerror',e=>errors.push(e.message));
@@ -284,7 +308,14 @@ try {
       await fallback.goto(`${origin}/${slug}/#screens`);
       await fallback.waitForFunction(()=>document.querySelector('.fallback-card iframe')?.contentDocument?.body?.childElementCount>0 && document.querySelector('#screens-loading').hidden);
       assert.equal(await fallback.locator('html-canvas').count(),0);assert.equal(await fallback.locator('.fallback-card iframe').count(),1);
-      return {iframeCount:1,group:await fallback.locator('.screen-group[aria-current]').getAttribute('data-group')};
+      const active=await fallback.locator('.screen-group[aria-current]').getAttribute('data-group');
+      for(const id of ['app-store','google-play']){
+        await fallback.goto(origin+'/canvas-qa/?group=fr#'+id);
+        await fallback.locator('.fallback-card iframe').waitFor();
+        assert.equal(await fallback.locator('.fallback-card iframe').getAttribute('src'),`marketing/${id}/fr/1.html`);
+        assert.equal(await fallback.locator('.screen-prompt-button').count(),0);
+      }
+      return {iframeCount:1,group:active};
     } finally {await fallback.close();}
   });
   if (!walkEarn) await test('static-prompt','Copy project instructions from local preview without issuing a signed URL',()=>

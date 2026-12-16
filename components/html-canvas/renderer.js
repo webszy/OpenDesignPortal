@@ -71,6 +71,7 @@ export function layoutArtboards(artboards, columns = 4, rowGap = ARTBOARD_GAP, c
   let y = 0;
   let rowHeight = 0;
   let autoCount = 0;
+  let previousRow;
   for (let index = 0; index < artboards.length; index += 1) {
     const board = artboards[index];
     const width = board.width;
@@ -83,7 +84,11 @@ export function layoutArtboards(artboards, columns = 4, rowGap = ARTBOARD_GAP, c
       continue;
     }
     const block = ARTBOARD_LABEL_HEIGHT + height + footerHeight;
-    if (autoCount > 0 && (columns ? autoCount % columns === 0 : x + width > ARTBOARD_ROW_WIDTH)) {
+    const grouped = board.rowKey != null || previousRow != null;
+    const wrap = grouped ? board.rowKey !== previousRow
+      : (columns ? autoCount % columns === 0 : x + width > ARTBOARD_ROW_WIDTH);
+    previousRow = board.rowKey;
+    if (autoCount > 0 && wrap) {
       x = 0;
       y += rowHeight + rowGap;
       rowHeight = 0;
@@ -231,6 +236,7 @@ function normalizeArtboards(artboards) {
       version: String(board?.version ?? board?.sourceVersion ?? ""),
       width: boardSize(board?.width, 390),
       height: boardSize(board?.height, 844),
+      rowKey: board.rowKey,
       status: drawable ? "loading" : "error",
     };
     const x = Number(board?.x);

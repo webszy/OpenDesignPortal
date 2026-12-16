@@ -2,6 +2,8 @@
 
 # OpenDesignPortal
 
+> **早期概念预览 · 克隆、设计、分享。** 本指南介绍当前可用实现。原生画布渲染仍属实验性能力，架构和使用方式可能变化。规划中的功能不属于操作步骤。首次使用请从[本地演示](#2-快速开始)开始。
+
 本文件是给人和 Coding Agent 执行的技术参考。产品定位在 [README.zh-CN.md](README.zh-CN.md)。Agent 行为规范在 [AGENTS.md](AGENTS.md)。某个 App 自己的 `AGENTS.md` 和 `DESIGN.md` 仍然约束该 App。
 
 下文以本仓库的代码和配置为准。历史测量保留原来的日期、机器和适用范围。它们不是性能承诺。
@@ -9,7 +11,13 @@
 ## 目录
 
 1. [概述](#1-概述)
+   - [环境要求](#环境要求)
 2. [快速开始](#2-快速开始)
+   - [创建第一个设计项目](#创建第一个设计项目)
+   - [创建第一个 UI 设计](#创建第一个-ui-设计)
+   - [日常设计工作流](#日常设计工作流)
+   - [AI 辅助设计（可选）](#ai-辅助设计可选)
+   - [构建与分享](#构建与分享)
 3. [架构](#3-架构)
 4. [仓库结构](#4-仓库结构)
 5. [项目管理](#5-项目管理)
@@ -24,12 +32,13 @@
 13. [认证与分享](#13-认证与分享)
 14. [部署](#14-部署)
 15. [测试与性能记录](#15-测试与性能记录)
+   - [已知限制](#已知限制)
 16. [故障排查](#16-故障排查)
 17. [Agent 指南](#17-agent-指南)
 
 ## 1. 概述
 
-OpenDesignPortal 是面向设计师、开发者和 Coding Agent 的本地优先设计工作台。每个 App 在 `projects/` 下有独立目录。无需安装或运行 OpenDesign，即可创建、编辑、预览、构建和交付项目。需要带认证的托管服务时，可使用 Cloudflare Worker。
+OpenDesignPortal 是一个开源、本地优先的 UI 设计工作台。每个项目都在 `projects/` 下有独立目录。你可以直接在项目文件中设计，在门户预览，自行决定是否部署。无需 AI 服务或第三方设计工具。
 
 [AGENTS.md](AGENTS.md) 规定仓库项目名称为 `openDesignPortal`，产品名称为 OpenDesignPortal。锁定的 Wrangler 4.171.0 拒绝含大写字母的 Worker 名称，所以 `wrangler.jsonc` 仅使用小写部署标识 `opendesignportal`。项目与产品名称保持不变。
 
@@ -37,53 +46,111 @@ OpenDesignPortal 是面向设计师、开发者和 Coding Agent 的本地优先�
 
 | 原则 | 在本仓库中的含义 |
 | --- | --- |
-| Agent-friendly | Agent 阅读 `docs.md` 或 `docs.zh-CN.md`、`AGENTS.md`，以及目标 App 的 `AGENTS.md` 和 `DESIGN.md`。 |
+| Agent Agnostic | Agent 阅读 `docs.md` 或 `docs.zh-CN.md`、`AGENTS.md`，以及目标 App 的 `AGENTS.md` 和 `DESIGN.md`。 |
 | Local First | 需求、规范、设计稿和素材留在 App 目录里。 |
 | Git First | 提交源文件，以及项目规则要求提交的同步产物。不要提交密钥或 `dist/`。 |
-| Serverless First | 可选托管是一个 Worker 加静态资源。本地设计不需要部署。 |
+| Self-hosted | 可选托管是一个 Worker 加静态资源。本地设计不需要部署。 |
 
 安装完成后，编辑文件和本地预览无需账号、外部 AI 服务或已部署的站点。下载依赖、加载自行引用的远程资源以及部署可能需要网络。
 
+### 环境要求
+
+准备终端、Git、Node.js **22.12.0 或更高版本**（锁定的 Wrangler 4.171.0 声明的最低版本）、支持 v3 锁文件的 npm、文本编辑器和浏览器。根包未指定 npm 版本或 Node 引擎版本。本次在 macOS arm64、Git 2.55.0、Node 24.19.0、npm 12.2.0 和 Chrome 159 下验证流程，其他平台本次未验证。开始前用 `git --version`、`node -v` 和 `npm -v` 检查环境。
+
+克隆和首次安装通常需要联网。安装时请包含开发依赖。构建使用 `parse5`，静态服务使用 `serve-static`。同一次安装还会装入 Worker 相关的 Wrangler 和浏览器测试用的 `playwright-core`。静态预览无需托管账号，也无需单独安装 CLI。依赖和资源都在本地时，可以断网继续编辑、构建和预览。远程字体、API、在线工具和部署仍需网络。
+
 ## 2. 快速开始
 
-### 创建并预览本地项目
+**克隆。** 在没有同名 `OpenDesignPortal/` 文件夹的父目录中执行以下命令，下载仓库并进入根目录。
 
-在仓库根目录执行以下命令。准备好 npm 和 Node.js 22.12.0 或更高版本。锁文件中的 Wrangler 要求这一 Node 版本，根目录的 `package.json` 没有设置 `engines`。
+```bash
+git clone https://github.com/webszy/OpenDesignPortal.git
+cd OpenDesignPortal
+```
+
+**本地启动。** 以下命令均在仓库根目录执行。`npm ci` 根据 `package-lock.json` 安装依赖，会替换已有的 `node_modules/`。安装成功后，第二条命令构建门户并持续运行本地服务。
 
 ```bash
 npm ci
-npm run create-project -- focus-timer
-```
-
-`npm ci` 按 `package-lock.json` 安装依赖，并替换现有的 `node_modules/`。仓库也保留了 `pnpm-lock.yaml`。如果只想预览已有项目，跳过创建命令即可。
-
-用编辑器或任意 Coding Agent 把独立页面保存为 `projects/focus-timer/preview/screens/home.html`。可以用下面的最简页面验证自动发现。
-
-```html
-<!doctype html><meta charset="utf-8"><title>Focus</title><main>25:00</main>
-```
-
-保存页面后，启动本地静态服务。
-
-```bash
 npm run dev:static
 ```
 
-打开终端打印的本机地址，通常是 `http://127.0.0.1:8787/`。选择 **Focus Timer**，检查 **Focus** 页面。静态服务无需密钥，Copy Prompt 可以使用仓库内的文件路径。签名分享需要 Worker。
+打开终端打印的地址，通常为 `http://127.0.0.1:8787/`。如果该端口被占用，以实际输出为准。点击 **Demo** 进入 `/demo/`，检查 Daylist 引导页，再从 Page Groups 切换到 **02 Today**。这里展示的是使用示例数据的界面。保留该终端，在第二个终端进入同一仓库根目录执行后续命令。结束时用 Ctrl+C 停止服务。
 
-运行 `npm run build` 可以生成 `dist/`，也可以在预览服务运行时重新构建，然后刷新浏览器。整个流程无需同步、注册设计工具或部署。
-
-### 带登录查看工作台
-
-需要验证登录和签名分享时，按[配置](#11-配置)创建被 Git 忽略的 `.dev.vars`，再执行以下命令。缺少必需密钥时 Worker 会拒绝请求。
+### 创建第一个设计项目
 
 ```bash
-npm run dev
+npm run create-project -- my-app
+npm run build
 ```
 
-打开 Wrangler 打印的地址。用 `PORTAL_PASSWORD` 登录。
+第一条命令把本地模板复制到 `projects/my-app/`，第二条重建站点。刷新 `/`，点击 **My App** 进入 `/my-app/`。此时静态 UI 栏目为空，组件栏目已有示例。生成的文件见[项目目录树](#4-仓库结构)，其中 `home.html` 在下一步手动创建。
+
+标识必须以小写英文字母开头，只能使用小写英文字母和数字，单词间可用一个连字符分隔。保留名见第 5 节。目录名与 `project.json` 中的 slug 必须一致。可修改 `name` 和 `desc` 调整卡片名称和搜索信息，文档标题在 `preview/index.html` 中修改。改完重新构建。重复建项会校验已有项目，不会覆盖。当前没有重命名或删除项目的命令。
+
+### 创建第一个 UI 设计
+
+**设计。** 阅读根目录 `AGENTS.md` 及新项目的 `AGENTS.md` 和 `DESIGN.md`。本例设计一个计时器界面，点击按钮可切换到休息时长，不执行倒计时。把完整示例保存为 **`projects/my-app/preview/screens/home.html`**。构建会按路径发现页面，用标题作为页面名称，无需注册、额外元数据或 CDN。
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus timer</title>
+  <link rel="stylesheet" href="../assets/components/v/1/styles.css">
+  <script type="module" src="../assets/components/v/1/index.js"></script>
+  <style>
+    main { font-family: var(--odp-font); text-align: center; }
+    output { display: block; margin: var(--odp-space-lg); font-size: 3rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Focus timer</h1>
+    <output id="duration">25:00</output>
+    <odp-button id="pause">Take a break</odp-button>
+  </main>
+  <script type="module">
+    document.querySelector("#pause").addEventListener("click", () => {
+      document.querySelector("#duration").textContent = "05:00";
+    });
+  </script>
+</body>
+</html>
+```
+
+CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式表与模块。模块注册 `odp-button`，内联脚本处理点击。需要图片时，先把文件放到 `preview/assets/cover.png`，再在本页写 `<img src="../assets/cover.png" alt="Cover">`。页面目录加深时相应调整相对路径。引用的文件都放在本项目 `preview/` 内。
+
+1. 运行 `npm run build`，确认构建摘要包含 `my-app`。刷新 `/my-app/#screens`，选择 **Focus timer**，预览应显示 `25:00`。
+2. 点击**在新窗口打开**，在原页面 `/my-app/screens/home.html` 测试交互。点击 **Take a break**，应显示 `05:00`。缓存画布展示的是快照。
+3. 在源文件中把 `25:00` 改为 `15:00`，保存，再运行 `npm run build` 并刷新工作台，核对新值。服务不会自动监听文件变化，无需重启。
+
+### 日常设计工作流
+
+- 在 `prd/v1.0/` 维护需求，在 `DESIGN.md` 记录设计决策。正式需求变更时保留旧目录，在 `prd/v1.1/` 保存完整新版，详见第 8 节。
+- 把 `home.html` 和 `home_v2.html` 放在同一目录中对比，浏览器支持时可在画布平移和缩放。把交互流程入口放在 `preview/prototypes/index.html`，打开 `/my-app/#prototypes` 体验。
+- 添加控件前先看 `/my-app/#components`，优先配置已有组件。确需新增可复用组件时，同步维护实现、模块入口、样式、README 和真实预览，详见第 7 节。
+- 用 `git status --short` 检查新增文件，用 `git diff -- projects/my-app` 查看已跟踪文件的修改。提交阶段性成果前检查整个工作树有无敏感内容。不同项目使用独立标识，从 `/` 切换。
+
+### AI 辅助设计（可选）
+
+可以使用任意能操作本地文件的 Agent。用自然语言说明需求，在门户检查效果，再提出下一轮修改。处理私人文件前先确认工具会向外发送哪些数据。新项目提示词示例：
+
+> 阅读根目录 AGENTS.md 和 projects/my-app/ 下的 AGENTS.md、DESIGN.md、project.json，检查组件 README、设计变量和已有页面。只新建 projects/my-app/preview/screens/home.html，按 docs.zh-CN.md 的计时器示例实现。文件已存在时停止。复用本地 v1 按钮和样式，设计决策缺失时先询问。不要修改其他项目、共享文件或门户框架。构建后在浏览器验证页面、本地资源和休息按钮。报告修改路径、检查结果和失败项。不要部署或提交。
+
+### 构建与分享
+
+**按需分享。** 到这里已可以独立完成本地设计。
+
+- **本地预览。** `npm run dev:static` 仅监听回环地址，无登录保护。把本机地址发给别人无法让对方访问。
+- **静态构建。** `npm run build` 重新生成 `dist/`，包含门户、所有发现的项目预览、资源和 PRD，并写入 `worker/.generated/share-files.json`。单独托管 `dist/` 没有密码校验或签名访问控制。
+- **自主部署。** 已实现的路径是 Cloudflare Workers 配合静态资源。逐个检查所有项目中的私人 PRD、敏感业务信息、凭证和非公开资源。先从待部署内容中排除敏感材料。部分页面资源可公开访问（第 13 节）。核对账号、域名和密钥（第 11、14 节）。仅在明确授权后运行 `npm run deploy`。在配置好的域名登录，打开 `/my-app/`，选择页面并复制 24 小时链接。在未登录的浏览器中检查链接，将它视为可转交的访问凭证。
 
 ## 3. 架构
+
+### 当前架构
 
 **Core** 直接读取项目文件。创建命令复制本地模板。构建发现预览和 PRD，在 `dist/` 生成门户与各 App 工作台，并写入 `worker/.generated/share-files.json`。静态服务器和带认证的 Worker 使用同一份构建结果。可以直接交付项目文件和 Copy Prompt，无需部署。
 
@@ -106,7 +173,13 @@ npm run dev
 
 构建会读取 `project.json` 中的项目信息。该文件、`DESIGN.md`、`AGENTS.md`、`README.md`、`references/`、`shared/`、`.od/`、环境文件和密钥都不会复制到 `dist/`。
 
+### 规划架构
+
+门户框架向 Vue 3、Vite 和 TypeScript 演进、可视化编辑和更完整的资产管理均为开发方向。当前门户使用 HTML、CSS 和 JavaScript 模块，在构建时发现文件，无需 Vue 工具链或资产数据库。
+
 ## 4. 仓库结构
+
+以下列出完成教程后的主要路径。日常设计只编辑 `projects/` 下的目标项目。门户、画布引擎、脚本、Worker、模板和测试属于框架维护范围。
 
 ```text
 .
@@ -125,11 +198,34 @@ npm run dev
 │   ├── session.js
 │   └── share.js
 ├── components/html-canvas/
+│   ├── tests/
+│   └── benchmark/
 ├── portal/
 ├── shared/
 ├── _template/
 ├── projects/
-└── scripts/
+│   ├── demo/
+│   └── my-app/
+│       ├── project.json
+│       ├── AGENTS.md
+│       ├── DESIGN.md
+│       ├── README.md
+│       ├── prd/
+│       ├── references/
+│       └── preview/
+│           ├── index.html
+│           ├── screens/home.html
+│           ├── assets/components/v/1/
+│           ├── components/v/1/
+│           ├── prototypes/
+│           └── marketing/
+├── scripts/
+│   ├── create-project.mjs
+│   ├── build.mjs
+│   ├── dev.mjs
+│   ├── tests/
+│   └── integrations/opendesign/
+└── dist/
 ```
 
 `_template/` 是新 App 的脚手架，不是产品 App。`dist/` 是构建输出，已被 Git 忽略。
@@ -150,7 +246,7 @@ npm run dev
 
 | 源文件 | 内容 |
 | --- | --- |
-| `portal/index.html` | 门户首页。打开控件的文案是 `打开预览`。 |
+| `portal/index.html`、`portal/i18n.js` | 项目搜索与门户共用的中英文导航文案。 |
 | `portal/viewer.html`、`portal/viewer.js`、`portal/styles.css` | 共用的项目工作台。 |
 | `portal/screen-prompt.js`、`portal/screen-label.js`、`portal/component-frame.js` | 设计稿提示词、标签和组件尺寸测量。 |
 | `portal/favicon.ico`、`portal/assets/` | 图标、标志和 web manifest。 |
@@ -170,11 +266,11 @@ npm run dev
 
 同时拒绝与门户资源目录冲突的名字：`assets`、`html-canvas`。
 
-示例 slug：`focus-timer`。这只是名称示例，不是本仓库自带的 App。
+示例 slug：`my-app`。这只是名称示例，不是本仓库自带的 App。
 
 ### `project.json`
 
-新项目使用三个字段，例如 `{"slug":"focus-timer","name":"Focus Timer","desc":""}`。
+新项目使用三个字段，例如 `{"slug":"my-app","name":"My App","desc":""}`。
 
 | 字段 | 规则 |
 | --- | --- |
@@ -187,7 +283,7 @@ npm run dev
 ### 创建本地项目
 
 ```bash
-npm run create-project -- <app-name>
+npm run create-project -- my-app
 ```
 
 命令校验 slug 并取得项目锁。新建时，先把 `_template/` 复制到 `projects/.opendesignportal-create-*/`，替换 Markdown、HTML 和 JSON 中的 `{{APP_SLUG}}` 与 `{{APP_TITLE}}`，再改名为 `projects/<app-name>/`。可以直接在这个目录里编辑文件。有效的已有目录只做校验，保持原样。出错时命令停止，不删除已有 App。
@@ -206,12 +302,14 @@ npm run create-project -- <app-name>
 
 ## 6. OpenDesign 集成
 
-适配器默认关闭。直接编辑 HTML 的项目可跳到[设计资产](#7-设计资产)。只有需要用 OpenDesign 导入或导出时，才需安装该工具并启动本机 daemon。在 OpenDesign 中只打开目标 App 目录，例如 `projects/focus-timer/`。它会读取该 App 的 `DESIGN.md`。不要绑定整个仓库。
+适配器默认关闭。直接编辑 HTML 的项目可跳到[设计资产](#7-设计资产)。只有需要用 OpenDesign 导入或导出时，才需安装该工具并启动本机 daemon。在 OpenDesign 中只打开目标 App 目录，例如 `projects/my-app/`。它会读取该 App 的 `DESIGN.md`。不要绑定整个仓库。
+
+从仓库根目录直接用 Node.js 运行可选集成脚本。门户的 `package.json` 不再提供这些命令或 `sync` 别名。
 
 ```bash
-npm run opendesign:check
-npm run opendesign:bind -- focus-timer
-npm run opendesign:sync -- focus-timer
+node scripts/integrations/opendesign/cli.mjs
+node scripts/integrations/opendesign/bind.mjs my-app
+node scripts/integrations/opendesign/sync.mjs my-app
 npm run build
 ```
 
@@ -226,7 +324,7 @@ npm run build
 ### CLI 发现
 
 ```bash
-npm run opendesign:check
+node scripts/integrations/opendesign/cli.mjs
 ```
 
 它打印选中的入口路径，以及从最近一层、名称是 `open-design`、`open-design-packaged-app` 或 `@open-design/daemon` 的包中读到的版本。它不注册项目。
@@ -272,11 +370,11 @@ CLI 的大量标准输出会写到系统临时目录中的文件（`opendesignpo
 ### 可选的 OpenDesign 同步
 
 ```bash
-npm run opendesign:sync -- <app-name>
-npm run opendesign:sync -- --all
+node scripts/integrations/opendesign/sync.mjs my-app
+node scripts/integrations/opendesign/sync.mjs --all
 ```
 
-`npm run sync` 保留为此适配器命令的兼容别名。不传参数或传入 `--all` 时，只处理已有 ID 或存在待恢复绑定的 App，跳过普通本地项目。新接入的项目先运行 `npm run opendesign:bind -- <app-name>` 完成注册。
+不传参数或传入 `--all` 时，只处理已有 ID 或存在待恢复绑定的 App，跳过普通本地项目。新接入的项目先运行 `node scripts/integrations/opendesign/bind.mjs my-app` 完成注册。
 
 | 同步 | 行为 |
 | --- | --- |
@@ -390,6 +488,11 @@ preview/
 | `marketing/ads/` | ads | Ads |
 | 其他 HTML | screens | Screens |
 
+App Store 和 Google Play 各自使用独立画布，按目录或配置分组展示 HTML 画板。复制的商店链接需要登录访问。广告保留文件列表。
+
+App Store 也按原始尺寸展示 `preview/marketing/app-store/<语言代码>/` 下的编号 PNG。每种语言独立分组，按数字升序排列。同一排从左到右依次为 `1.png`、`1-a.png`、`1-b.png` 等，下一编号另起一排。变体后缀支持单个字母 a–z。同名 SVG 供编辑使用，不单独展示。
+
+
 可列入的扩展名：HTML、SVG、常见位图、MP4、WebM 和 PDF。分类目录之外只列入 HTML。`.gitkeep` 不会部署。`preview/index.html` 不会进入画布。
 
 门户卡片：
@@ -465,7 +568,7 @@ Components：
 - 卡片在 iframe 上下各留 16px。留白在卡片上，不在组件文档里。
 - 组件目录中的图片、视频和 PDF 仍排在卡片下面的文件列表里。
 
-App Store、Google Play 和 Ads 是分组文件列表。点击后在新窗口打开。空分类显示空状态。
+广告使用文件列表，商店分类使用上文的分组预览。
 
 ### 不要手改的文件
 
@@ -518,7 +621,7 @@ Artboard 的 `src` 必须是同源相对地址。绝对 URL、协议相对 URL�
 
 ### 兼容性和限制
 
-- Chrome 157 及以上默认提供该 API。Chromium 147–156 和 Brave Stable 需要打开 `chrome://flags/#canvas-draw-element`。其他浏览器没有该 API，Screens 改为 iframe 排列。
+- **实验性能力。** 工作台运行时检测 `requestPaint` 和 `drawElementImage`。缺少支持时，门户改用内嵌页面。下方浏览器记录来自历史测试，不代表兼容性承诺。
 - 画布同时写 `layoutsubtree` 和 `content="drawable"`。每个被绘制的元素是 canvas 的直接子节点，并带 `drawable`。Chrome 157 使用后面这一组。更早的 Chromium 只认识 `layoutsubtree` 和直接子节点。组件使用 Light DOM，因为 shadow root 不在那棵子树上。
 - 绘制发生在 `paint` 事件里。平移、缩放、尺寸变化和 iframe 加载各调用一次 `requestPaint()`。`paint` 回调里不会再调用 `requestPaint()`。
 - 平移和缩放写在 Canvas 变换上。iframe 保持清单里的 CSS 视口，媒体查询按这个尺寸计算。目标宽高和缩放变换不会叠在一起。
@@ -553,47 +656,75 @@ Artboard 的 `src` 必须是同源相对地址。绝对 URL、协议相对 URL�
 
 ## 10. 命令
 
-在仓库根目录运行。`npm run <script> -- <args>` 会把 `<args>` 传给该脚本。
+所有命令均在仓库根目录（`.`）运行。npm 命令的额外参数写在 `--` 后，Node 脚本直接追加参数。斜线分隔的参数选其一。破折号表示无需额外参数。下表的构建包括重建 `dist/` 和写入 `worker/.generated/share-files.json`。
 
-| 脚本 | 命令 | 本地或远程 |
-| --- | --- | --- |
-| `create-project` | `node scripts/create-project.mjs` | 仅本地文件 |
-| `test` | `node --test scripts/tests/*.test.mjs` | 本地 |
-| `test:components` | `node --test scripts/tests/native-components.browser.mjs` | 本地 Chrome、临时项目和回环 HTTP |
-| `opendesign:check` | `node scripts/integrations/opendesign/cli.mjs` | 可选，查找本机 CLI |
-| `opendesign:bind` | `node scripts/integrations/opendesign/bind.mjs` | 可选，注册本地目录 |
-| `opendesign:sync`、`sync` | `node scripts/integrations/opendesign/sync.mjs` | 可选，通过本地 daemon 导出 |
-| `opendesign:publish` | `node scripts/integrations/opendesign/publish.mjs` | 可选，先同步，再构建和远程部署 |
-| `build` | `node scripts/build.mjs` | 仅本地文件 |
-| `dev` | 先构建，再执行 `wrangler dev --local --ip 127.0.0.1 --no-infer-origin-from-routes` | 本地 Worker |
-| `dev:static` | 先构建，再执行 `node scripts/dev.mjs` | 本地静态服务器 |
-| `deploy` | `node scripts/build.mjs --deploy` | 本地构建，然后 `wrangler deploy` |
-| `publish` | `node scripts/publish.mjs` | 构建本地文件并部署整个门户 |
-| `test:canvas` | `node components/html-canvas/tests/run-all.mjs` | 本地 |
-| `test:canvas:unit` | `node --test`，文件是 `scripts/tests/renderer.test.mjs` 和 `scripts/tests/artboard-cache.test.mjs` | 本地 |
-| `test:canvas:integration` | `node --test`，文件是 `components/html-canvas/tests/integration.test.mjs` 和 `scripts/tests/screen-groups.test.mjs` | 本地 |
-| `test:canvas:e2e` | `node components/html-canvas/tests/run-e2e.mjs` | 本地浏览器 |
-| `test:canvas:portal` | 先 `npm run build`，再 `node components/html-canvas/tests/run-portal.mjs` | 本地浏览器。缺少 `walk-earn` 时使用临时测试项目。 |
-| `benchmark:canvas` | `node components/html-canvas/benchmark/review.mjs` | 本地浏览器 |
-| `benchmark:canvas:regression` | `node components/html-canvas/benchmark/regression.mjs` | 本地浏览器 |
-| `benchmark:canvas:report` | `node components/html-canvas/benchmark/summarize-regression.mjs` | 本地文件 |
-| `test:canvas:acceptance` | `node components/html-canvas/tests/run-acceptance.mjs` | 本地浏览器 |
-| `benchmark:canvas:stress` | `node components/html-canvas/benchmark/review.mjs --stress` | 本地浏览器 |
-| `test:canvas:virtualization` | `node components/html-canvas/tests/virtualization-smoke.mjs` | 本地浏览器 |
+各命令的脚本入口和执行顺序见 [package.json](package.json)。测试使用本地样例。浏览器测试需要安装 Chrome，或用 `CHROME_BIN` 指定兼容的可执行文件。
+
+### 日常设计
+
+| 命令 | 用途 | 执行目录 | 参数 | 输出 | 副作用 |
+| --- | --- | --- | --- | --- | --- |
+| `npm ci` | 安装锁定的依赖 | `.` | — | 安装摘要 | 替换 node_modules/ |
+| `npm run create-project -- my-app` | 创建项目 | `.` | `my-app` | My App | 仅新建 projects/my-app/ |
+| `npm run dev:static` | 本地预览 | `.` | `--port N / -p N` | 回环地址 | 构建并启动 HTTP 服务 |
+
+### 构建、Worker 开发与部署
+
+| 命令 | 用途 | 执行目录 | 参数 | 输出 | 副作用 |
+| --- | --- | --- | --- | --- | --- |
+| `npm run build` | 生成站点 | `.` | — | 项目与文件统计 | 重建 dist/ 和分享清单 |
+| `npm run dev` | 本地验证登录 | `.` | `--port N` | Worker 地址 | 构建并写入本地 Wrangler 状态 |
+| `npm run deploy` | 部署全部项目 | `.` | — | Wrangler 结果 | 构建并更新远端，需授权 |
+
+### 测试与维护
+
+| 命令 | 用途 | 执行目录 | 参数 | 输出 | 副作用 |
+| --- | --- | --- | --- | --- | --- |
+| `npm test` | 仓库测试 | `.` | — | Node 测试摘要 | 临时测试项目 |
+| `npm run test:components` | 组件交互 | `.` | — | 浏览器断言 | 临时项目和服务 |
+| `npm run test:canvas` | 依次运行四组测试 | `.` | — | 综合退出状态 | 包含下方四项副作用 |
+| `npm run test:canvas:unit` | 渲染与缓存 | `.` | — | Node 测试摘要 | 不生成报告文件 |
+| `npm run test:canvas:integration` | 集成与分组 | `.` | — | Node 测试摘要 | 本地测试 |
+| `npm run test:canvas:e2e` | 浏览器画布 | `.` | — | 用例结果 | 写入 canvas-e2e.json |
+| `npm run test:canvas:portal` | 工作台与本地 Worker | `.` | — | 用例结果 | 构建并写入 canvas-portal.json |
+| `npm run test:canvas:virtualization` | 视口冒烟测试 | `.` | — | 浏览器指标 | 写入 virtualization-smoke.json |
+| `npm run test:canvas:acceptance` | 设备验收 | `.` | `--headed` | devices.json 或 headed.json | 写入报告目录和截图 |
+
+### 性能测量
+
+| 命令 | 用途 | 执行目录 | 参数 | 输出 | 副作用 |
+| --- | --- | --- | --- | --- | --- |
+| `npm run benchmark:canvas` | 对比基线 | `.` | `--stress` | 测量结果 | 默认写入 canvas-benchmark.json |
+| `npm run benchmark:canvas:stress` | 默认 200 个画板 | `.` | — | 测量结果 | 写入 canvas-benchmark-stress.json |
+| `npm run benchmark:canvas:regression` | 回归测量 | `.` | `--job=pilot --counts=12 --repeats=1 --resume` | 运行数据 | 写入报告和校验值 |
+| `npm run benchmark:canvas:report` | 汇总已有运行 | `.` | — | CSV、JSON、Markdown | 覆盖汇总文件 |
+
+### 仅限可选集成
+
+| 命令 | 用途 | 执行目录 | 参数 | 输出 | 副作用 |
+| --- | --- | --- | --- | --- | --- |
+| `node scripts/integrations/opendesign/cli.mjs` | 检查可选 CLI | `.` | — | 版本和路径 | 探测本机 CLI |
+| `node scripts/integrations/opendesign/bind.mjs` | 注册目录 | `.` | `my-app` | 绑定状态 | 外部注册并写入本地元数据 |
+| `node scripts/integrations/opendesign/sync.mjs` | 导出设计 | `.` | `my-app / --all` | 同步结果 | 成功后替换 synced/ |
+| `node scripts/integrations/opendesign/publish.mjs` | 同步后部署 | `.` | `my-app / --all` | 部署状态 | 远端整站更新，需授权 |
+| `node scripts/integrations/opendesign/check-local-binding.mjs` | 仅适用历史 walk-earn 项目 | `.` | — | opendesign.json | 临时导出和报告 |
+
+建项命令中的示例标识直接替换即可。可选同步和发布脚本省略标识时会选择所有符合条件的项目，使用前先看第 6 节。历史诊断脚本所需项目不在本仓库中。
+
+建议在临时副本运行会写报告的脚本，避免覆盖已有结果。验收与回归脚本默认写入 `components/html-canvas/benchmark/reports/phase01-03-full-regression/`。用 `CANVAS_ACCEPTANCE_DIR` 指定新目录。两个旧版 review 基准依赖 Git 对象 `2b43946`，先运行 `git cat-file -t 2b43946` 检查。本次克隆中缺少该对象。
 
 ### 副作用
 
 | 命令 | 写入 | 失败 |
 | --- | --- | --- |
 | `create-project` | 仅在目录不存在时新建 `projects/<slug>/`。 | 见[项目管理](#5-项目管理)。退出码 1。 |
-| `opendesign:bind` | 外部目录注册和本地绑定字段。 | 重试前检查待确认的注册结果。 |
-| `opendesign:sync`、`sync` | `preview/synced/`、绑定文件、锁和暂存目录。 | 保留上一份同步预览。退出码 1。 |
+| `node scripts/integrations/opendesign/bind.mjs` | 外部目录注册和本地绑定字段。 | 重试前检查待确认的注册结果。 |
+| `node scripts/integrations/opendesign/sync.mjs` | `preview/synced/`、绑定文件、锁和暂存目录。 | 保留上一份同步预览。退出码 1。 |
 | `build` | 删除 `dist/` 后重建。写入 `worker/.generated/share-files.json`。 | 设计稿引用损坏时，打印 `错误：` 后以状态 1 退出。默认页、页面配置文件或原型缺失只产生警告，不会让构建失败。 |
 | `dev` | 与 build 相同，然后启动本地 Wrangler 进程。 | Wrangler 打印绑定或配置错误。缺少 `PORTAL_PASSWORD` 或 `SESSION_SECRET` 时，Worker 返回配置错误页。 |
 | `dev:static` | 与 build 相同，然后启动 Node 静态服务器。 | 8787 被占用且没有指定端口时，改听一个临时端口并打印该地址。指定的端口被占用则失败。 |
 | `deploy` | 构建，然后远程执行 `wrangler deploy`。 | wrangler 非零状态会停止进程。不会把 `.dev.vars` 读成生产密钥。 |
-| `publish` | 不带参数时与 `deploy` 一致。 | 收到旧版同步参数时拒绝部署。 |
-| `opendesign:publish` | 集成同步后部署整个门户。 | 任一步失败或无可同步项目时停止。 |
+| `node scripts/integrations/opendesign/publish.mjs` | 集成同步后部署整个门户。 | 任一步失败或无可同步项目时停止。 |
 
 所有部署和发布命令都会改变远程 Worker。仅在用户明确要求时运行。
 
@@ -628,10 +759,10 @@ Worker 读取：
 | 名称 | 是否必需 | 用途 |
 | --- | --- | --- |
 | `PORTAL_PASSWORD` | 任何 Worker 请求都需要 | 唯一的共享密码。没有用户名、数据库或第三方登录。 |
-| `SESSION_SECRET` | 需要 | 会话 Cookie 的 HMAC 密钥。一段 Base32 随机串。 |
+| `SESSION_SECRET` | 需要 | 会话 Cookie 的 HMAC 密钥。使用随机值，例如 Base32 随机串。 |
 | `SHARE_SECRET` | 签发或校验分享链接时需要 | 独立的随机密钥。轮换后，已有分享链接立即失效。 |
 
-生成 32 字节的 Base32 `SESSION_SECRET`（56 个字符，包含填充 `=`）：
+使用 Python 3（可选）生成 32 字节的 Base32 `SESSION_SECRET`（56 个字符，包含填充 `=`）：
 
 ```bash
 python3 -c 'import os,base64; print(base64.b32encode(os.urandom(32)).decode())'
@@ -676,6 +807,8 @@ npx wrangler secret put SHARE_SECRET
 单文件上的 `opendesignportal-label`、`opendesignportal-group`、`opendesignportal-device` 和 `opendesignportal-order` 会被读取，然后由 `#opendesignportal-pages` 覆盖。
 
 ## 12. 本地开发
+
+验证本地登录时，在 `.dev.vars` 中填写第 11 节的三个值，选择空闲端口运行 `npm run dev -- --port 54431`。打开输出的网址，用 `PORTAL_PASSWORD` 登录，再用未登录的窗口检查签名链接。仅使用临时本地测试值。
 
 本地有两套服务器。它们不能互相替代。
 
@@ -745,11 +878,10 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 | 命令 | 作用 |
 | --- | --- |
 | `npm run deploy` | `node scripts/build.mjs --deploy`。先构建，再用 `node_modules/.bin/wrangler` 执行 `wrangler deploy`。 |
-| `npm run publish` | 与 `npm run deploy` 一样，从本地文件构建并部署整站。即使有历史绑定，也跳过外部同步。 |
-| `npm run opendesign:publish -- <app-name>` | 通过适配器同步指定 App，然后构建并部署**整个门户**。 |
-| `npm run opendesign:publish` 或 `npm run opendesign:publish -- --all` | 同步有 ID 或待恢复绑定的所有 App，随后构建并部署整站。没有可同步项目或任一步失败时停止。 |
+| `node scripts/integrations/opendesign/publish.mjs my-app` | 通过适配器同步指定 App，然后构建并部署**整个门户**。 |
+| `node scripts/integrations/opendesign/publish.mjs` 或 `node scripts/integrations/opendesign/publish.mjs --all` | 同步有 ID 或待恢复绑定的所有 App，随后构建并部署整站。没有可同步项目或任一步失败时停止。 |
 
-**旧版自动化需要留意发布前的同步。** 原来的 `npm run publish -- <app-name>` 和 `npm run publish -- --all` 现在会拒绝这些参数，不执行部署。需要先更新导出结果的任务，请改用对应的 `opendesign:publish` 命令。slug 仅限定同步范围，发布前应检查全部 App 的预览。
+运行 `npm run deploy` 时不追加参数。此命令部署当前工作树中的整个门户，不做外部同步。可选适配器的项目标识只限定同步范围。
 
 部署命令不会上传 `.dev.vars`。生产密码必须已经是密钥，否则登录会返回配置错误页。
 
@@ -764,6 +896,8 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 `worker/.generated/share-files.json` 列出该次构建的设计稿 URL 和公开资源 URL。设计稿如果用脚本拼接资源名，可以用相对路径的 preload 把这些文件标出来，让引用扫描能够看到。
 
 ## 15. 测试与性能记录
+
+**预览验证（2026-12-15）。** 在隔离副本中，`npm test`、`npm run test:canvas` 和 `npm run test:canvas:virtualization` 通过。`npm run test:components` 的对话框事件顺序断言首次失败，单独重跑通过。若再次遇到，请保留两次结果。本次未验证线上部署。
 
 ### Stage 05 · 2026-12-12
 
@@ -781,11 +915,11 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 
 `npm run test:canvas` 依次运行 unit、integration、e2e 和 portal，并保留失败状态。前面的套件失败时，后面的套件仍会运行。
 
-`npm run test:canvas:acceptance -- --headed` 是有界面的验收入口。`CANVAS_ACCEPTANCE_DIR` 选择一个新的测量目录。`--resume` 会跳过同一工作区、浏览器、脚本和参数下已经完成的轮次。失败轮次留在该目录。新的审计使用新目录。
+`npm run test:canvas:acceptance -- --headed` 是有界面的验收入口。`CANVAS_ACCEPTANCE_DIR` 选择一个新的测量目录。仅回归测量脚本的 `--resume` 会跳过同一工作区、浏览器、脚本和参数下已经完成的轮次。失败轮次留在该目录。新的审计使用新目录。
 
-`npm run benchmark:canvas:regression -- --job=matrix|budget|soak|lod` 运行一种回归作业。`npm run benchmark:canvas:report` 从已保存的运行结果重建 CSV 和 markdown。
+回归示例为 `npm run benchmark:canvas:regression -- --job=pilot`。可选 `pilot`、`matrix`（默认）、`budget`、`soak` 或 `lod`。输入结果齐全后用 `npm run benchmark:canvas:report` 汇总。
 
-这些脚本和 [components/html-canvas/benchmark/README.md](components/html-canvas/benchmark/README.md) 使用的环境变量名：`CANVAS_ACCEPTANCE_DIR`、`CANVAS_E2E_RESULTS`、`CANVAS_SMOKE_RESULTS`、`CANVAS_PORTAL_RESULTS`、`COUNTS` 和 `PORT`。
+这些脚本和 [components/html-canvas/benchmark/README.md](components/html-canvas/benchmark/README.md) 使用的环境变量名：`CANVAS_ACCEPTANCE_DIR`、`CANVAS_E2E_RESULTS`、`CANVAS_SMOKE_RESULTS`、`CANVAS_PORTAL_RESULTS`、`CANVAS_COUNTS`, `CANVAS_RESULTS`, `CANVAS_PHASE2`, `CANVAS_RESUME` 和 `PORT`。
 
 ### 历史页面组记录
 
@@ -837,10 +971,21 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 
 11 个组的首次有效绘制耗时相加，旧版中位数 748.7 ms，cached 中位数 1,006.6 ms。多数分组只有一个页面，所以首次捕获会增加切组时间。
 
+### 已知限制
+
+- 当前通过文件编辑，未提供内置可视化编辑器、实时协同、用户目录或按项目授权。Git 历史需要自行提交。素材按目录组织。外部依赖可能导致离线预览不完整。
+- 原生画布绘制属于实验性能力，请在原始 HTML 页面测试交互。已验证本机 Worker 和静态服务。生产部署、GitHub Pages、Vercel 和子路径托管均为**未验证**。
+
 ## 16. 故障排查
 
 | 现象 | 检查 |
 | --- | --- |
+| `npm ci` 失败 | 检查 `node -v`、`npm -v`、`package-lock.json` 和包仓库网络。若锁文件与包清单不匹配，使用同一检出版本的文件，包含开发依赖重新执行 `npm ci`。 |
+| 本地服务无法启动 | 单独运行 `npm run build` 排查构建错误。指定端口被占用时，选空闲端口，例如 `npm run dev:static -- --port 8000`，打开打印的地址。 |
+| 项目缺失或修改不生效 | 核对 `projects/my-app/preview/index.html` 和标识。编辑源文件，勿改 `dist/`。运行 `npm run build` 核对项目数，在 `/` 清空搜索并刷新。 |
+| 页面或资源缺失 | 直接打开 `/my-app/screens/home.html`。在网络面板查 404，核对文件名大小写与相对路径，再检查分组及 `screens.config.js` 覆盖配置。 |
+| 组件只显示文字 | 打开 `/my-app/#components`，检查 v1 两个入口均返回 200、脚本使用 `type="module"`，页面控制台无模块错误。用 HTTP 访问，勿直接打开 `file://`。 |
+| 部署后资源报 404 或返回登录页 | 比对请求路径与 `dist/`，确认从域名根路径提供站点。对照 `worker/.generated/share-files.json` 比较签名访问和登录访问。修正源文件引用并重建，获授权后再部署。 |
 | `<slug> 被锁定` | 等待当前项目操作结束。那个进程已经不在时，删除空的 `.opendesignportal-<slug>.lock` 目录后重试。 |
 | 构建打印 `错误：` 并以状态 1 退出 | 设计稿引用无法解析，或同步清单中的文件缺失。信息里包含路径。 |
 | 构建警告默认页或原型 | meta 或页面配置的路径不在清单中。构建仍会完成。 |
@@ -848,7 +993,7 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 | 登录返回 429 | `LOGIN_LIMIT` 绑定统计到该 IP 在 60 秒内已有 10 次尝试。 |
 | 登录返回 503 | 限制器绑定缺失或抛错。这是失败关闭。 |
 | Copy Prompt 只有文件路径 | 静态预览的预期行为。需要签名链接时，请使用已登录的 Worker 并检查 `SHARE_SECRET`。 |
-| 画布空白，且浏览器不是 Chrome 157 及以上 | 门户应使用 iframe 后备。组件事件是 `unsupported`。 |
+| 画布空白 | 检查原页面地址和控制台。浏览器缺少原生支持时，门户收到 `unsupported` 后应回退到 iframe。 |
 | 画布里的页面被裁切或缺少图片 | 见 [HTML Canvas](#9-html-canvas) 的快照限制。跨域图片、`url()` 资源和 `display: none` 的内容不会被绘制。 |
 | `npm run dev` 和 `dev:static` 的端口不一致 | 它们是两套服务器。见 [本地开发](#12-本地开发)。 |
 
@@ -856,7 +1001,7 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 
 | 现象 | 检查 |
 | --- | --- |
-| `找不到支持项目、文件及 HTML 导出的 OpenDesign CLI` | 安装 OpenDesign，或把 `OPEN_DESIGN_CLI` 设为 `daemon-cli.mjs` 或兼容的 `od`。运行 `npm run opendesign:check`。 |
+| `找不到支持项目、文件及 HTML 导出的 OpenDesign CLI` | 安装 OpenDesign，或把 `OPEN_DESIGN_CLI` 设为 `daemon-cli.mjs` 或兼容的 `od`。运行 `node scripts/integrations/opendesign/cli.mjs`。 |
 | `系统 od 不能用作 OpenDesign CLI` | `PATH` 解析到了 `/usr/bin/od` 或 `/bin/od`。设置 `OPEN_DESIGN_CLI`。 |
 | `无法连接 OpenDesign Daemon` | 打开桌面应用。如果覆盖过地址，确认 `OD_DAEMON_URL` 或 `OD_SIDECAR_CLIENT_ENDPOINT`。 |
 | `同一目录已关联多个 OpenDesign 项目` | 把正确的 `openDesignProjectId` 写入该 App 的 `project.json`。 |
@@ -869,11 +1014,13 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 
 用户没有明确要求时，不要部署、发布，也不要运行 `wrangler secret put`。不要提交密钥、`.dev.vars` 或对话记录。
 
+**速查。** 以根目录和项目规范为准。目标为 `my-app` 时使用 `projects/my-app/preview/screens/home.html`，按[创建第一个 UI 设计](#创建第一个-ui-设计)加载同一版本的两项 v1 入口。设计任务不改 `portal/`、`components/html-canvas/`、`scripts/`、`worker/`、`_template/` 或无关项目。核对 `/my-app/#screens` 和原始页面。改组件后运行 `npm run test:components`。经授权修改 Core 或集成边界后运行 `npm test` 和 `npm run build`。分别报告失败项和跳过项。
+
 ### 编辑并验证 App
 
 页面与原型遵守[组件复用顺序](AGENTS.md#component-reuse-protocol)。能识别版本时，Copy Prompt 会带上相应入口。历史文件以实际引用为准。交接给独立代码库时，遵循接收方的技术栈和规范。
 
-1. 首次检出后在仓库根目录运行 `npm ci`。新项目选择合法 slug，运行 `npm run create-project -- <app-name>`。已有项目可以直接编辑。
+1. 首次检出后在仓库根目录运行 `npm ci`。新项目用目标标识替换 `npm run create-project -- my-app` 中的 `my-app`。已有项目可以直接编辑。
 2. 阅读 App 规范、已有的 `project.json`、对应版本的 `prd/` 和现有预览文件。查阅 `preview/index.html` 中的页面设置及 `screens.config.js` 中的页面覆盖配置。各 App 的视觉决策相互独立。
 3. 仅在目标 App 内修改任务涉及的源文件。把可运行文件放到[设计资产](#7-设计资产)中列出的目录。`preview/` 内使用相对路径。保护原始参考和历史需求。
 4. 启动 `npm run dev:static`。已有服务运行时执行 `npm run build` 并刷新浏览器。打开 `/` 和 `/<app-name>/`，验证受影响的栏目、链接和资源请求。检查登录和签名分享时，使用本地密钥运行 `npm run dev`。
@@ -891,8 +1038,7 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 ### 需要明确同意的操作
 
 - `npm run deploy`
-- `npm run publish`
-- `npm run opendesign:publish`
+- `node scripts/integrations/opendesign/publish.mjs`
 - `npx wrangler secret put …`
 - 修改另一个 App 或 `shared/`
 - 删除 App 目录、PRD 版本，或可能仍在使用的锁

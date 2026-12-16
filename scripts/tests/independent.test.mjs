@@ -40,7 +40,9 @@ test("default commands and runtime modules stay free of integration dependencies
     for (const name of Object.keys(deps || {})) assert.doesNotMatch(name, specific);
   }
   for (const [name, cmd] of Object.entries(pkg.scripts)) {
-    if (name !== "sync" && !name.startsWith("opendesign:")) assert.doesNotMatch(cmd, specific, name);
+    assert.notEqual(name, "sync");
+    assert.doesNotMatch(name, specific);
+    assert.doesNotMatch(cmd, specific, name);
   }
   const modules = new Map();
   for (const dir of ["scripts", "portal", "worker", "components/html-canvas"]) {
@@ -198,16 +200,20 @@ test("a workspace without adapters can create, edit, build and deliver both loca
     assert.equal(await attachment.text(), "Canvas QA attachment\n");
   });
 
-  await t.test("default publication builds once and refuses obsolete sync arguments", async () => {
+  await t.test("deploy builds once and refuses obsolete sync arguments", async () => {
     // This private .bin has no access to the real deployment executable.
     const bin = path.join(dir, "node_modules/.bin");
     await mkdir(bin);
     await writeFile(path.join(bin, "wrangler"), '#!/usr/bin/env node\nrequire("node:fs").writeFileSync("invoked", process.argv.slice(2).join(" "));', { mode: 0o755 });
-    for (const arg of ["native", "--all"]) assert.notEqual(execute("publish", arg).status, 0);
+    const { scripts } = await readJson(path.join(dir, "package.json"));
+    assert.equal(scripts.publish, undefined);
+    assert.equal(scripts.deploy, "node scripts/build.mjs --deploy");
+    for (const arg of ["native", "--all"]) assert.notEqual(execute("build", "--deploy", arg).status, 0);
+    assert.match(execute("build", "--deploy", "--help").stdout, /npm run deploy/);
     await absent(path.join(dir, "invoked"));
-    const publish = execute("publish");
-    assert.equal(publish.status, 0, publish.stderr);
+    const deploy = execute("build", "--deploy");
+    assert.equal(deploy.status, 0, deploy.stderr);
     assert.equal(await text(path.join(dir, "invoked")), "deploy");
-    assert.equal(publish.stdout.match(/构建完成/g)?.length, 1);
+    assert.equal(deploy.stdout.match(/构建完成/g)?.length, 1);
   });
 });

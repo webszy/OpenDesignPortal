@@ -5,7 +5,7 @@ import { resolveOpenDesignCli } from "./cli.mjs";
 
 async function main(args) {
   if (args.length !== 1 || ["-h", "--help"].includes(args[0])) {
-    console.log("用法：npm run opendesign:bind -- <app-name>\n把已有的 projects/<app-name>/ 绑定到本机 OpenDesign。");
+    console.log("用法：node scripts/integrations/opendesign/bind.mjs <app-name>\n把已有的 projects/<app-name>/ 绑定到本机 OpenDesign。");
     if (args.length !== 1) process.exitCode = 1;
     return;
   }

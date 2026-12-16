@@ -1,12 +1,23 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { cp, lstat, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { open, cp, lstat, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { buildCatalog, buildPrdEntries, buildPrdVersions, missingPageConfig, normalizeSpecified, parsePageConfig, pickPrdEntry } from "./catalog.mjs";
+import { storePoster, buildCatalog, buildPrdEntries, buildPrdVersions, missingPageConfig, normalizeSpecified, parsePageConfig, pickPrdEntry } from "./catalog.mjs";
 import { copyPrdFiles, listPrdFiles, readPrdVersionMetas } from "./prd.mjs";
 import { assertUniqueSlugs, entryAt, assertApp, listProjectSlugs, projectPath, readProjectConfig, root } from "./projects.mjs";
 import { componentVersion, encodePath, hasReferences, isHtml, localFile, manifestName, publicPath, references, resolveRef, walkFiles } from "./preview-files.mjs";
+
+const args = process.argv.slice(2);
+const shouldDeploy = args.includes("--deploy");
+if (shouldDeploy && args.length !== 1) {
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log("用法：npm run deploy\n使用当前本地文件构建并部署整个门户。");
+    process.exit(0);
+  }
+  console.error("deploy 不接受项目名或额外选项。未执行构建或部署。");
+  process.exit(1);
+}
 
 const dist = path.join(root, "dist");
 const iconCandidates = ["icon.svg", "icon.png", "icon.webp", "icon.jpg", "icon.jpeg", "app-icon.svg", "app-icon.png"];
@@ -82,6 +93,23 @@ async function discoverProjects() {
   return projects;
 }
 
+async function pngSize(file) {
+  const handle = await open(file, "r");
+  try {
+    const header = Buffer.alloc(24);
+    await handle.read(header, 0, header.length, 0);
+    const width = header.readUInt32BE(16);
+    const height = header.readUInt32BE(20);
+    if (header.toString("hex", 0, 8) !== "89504e470d0a1a0a" ||
+        header.toString("ascii", 12, 16) !== "IHDR" || !width || !height) {
+      throw new Error(`无效的 PNG 图片：${file}`);
+    }
+    return { width, height };
+  } finally {
+    await handle.close();
+  }
+}
+
 async function catalogFor(preview, generated, specified, pageConfig) {
   const records = [];
   for (const file of await walkFiles(preview)) {
@@ -109,7 +137,9 @@ async function catalogFor(preview, generated, specified, pageConfig) {
       }
       if (page) page.componentVersion = componentVersion(rel, html);
     }
-    records.push({ name, file: rel, title, page });
+    const shot = storePoster(rel);
+    const poster = shot ? { ...shot, ...await pngSize(file) } : null;
+    records.push({ name, file: rel, title, page, poster });
   }
   return buildCatalog(records, specified, pageConfig);
 }
@@ -194,6 +224,7 @@ await copyFiltered(path.join(root, "portal", "index.html"), path.join(dist, "ind
 await copyFiltered(path.join(root, "portal", "favicon.ico"), path.join(dist, "favicon.ico"));
 await copyFiltered(path.join(root, "portal", "styles.css"), path.join(dist, "styles.css"));
 await copyFiltered(path.join(root, "portal", "viewer.js"), path.join(dist, "viewer.js"));
+await copyFiltered(path.join(root, "portal", "i18n.js"), path.join(dist, "i18n.js"));
 await copyFiltered(path.join(root, "portal", "screen-prompt.js"), path.join(dist, "screen-prompt.js"));
 await copyFiltered(path.join(root, "portal", "screen-label.js"), path.join(dist, "screen-label.js"));
 await copyFiltered(path.join(root, "portal", "component-frame.js"), path.join(dist, "component-frame.js"));
@@ -285,7 +316,7 @@ await writeFile(temporaryManifest, JSON.stringify({
 await rename(temporaryManifest, shareManifest);
 console.log(`构建完成：${dist}`);
 
-if (!process.argv.includes("--deploy")) process.exit(0);
+if (!shouldDeploy) process.exit(0);
 
 const wrangler = path.join(root, "node_modules", ".bin", "wrangler");
 const deploy = spawnSync(wrangler, ["deploy"], { cwd: root, stdio: "inherit" });

@@ -90,7 +90,7 @@ test("registration, complete binary reads, atomic multi-App sync and publish fai
   // A local project is never registered or synced implicitly, even in a mixed workspace.
   run("create-project", ["local-only"]);
   assert.match(adapter("sync", [], true, { OPEN_DESIGN_CLI: "/absent-od" }), /没有可同步/);
-  assert.match(adapter("sync", ["local-only"], false, { OPEN_DESIGN_CLI: "/absent-od" }), /opendesign:bind -- local-only/);
+  assert.match(adapter("sync", ["local-only"], false, { OPEN_DESIGN_CLI: "/absent-od" }), /node scripts\/integrations\/opendesign\/bind\.mjs local-only/);
   assert.match(adapter("publish", ["--all"], false), /已取消发布/);
   await assert.rejects(readFile(deployed), { code: "ENOENT" });
   await assert.rejects(readFile(config + ".calls"), { code: "ENOENT" });

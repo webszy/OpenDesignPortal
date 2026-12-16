@@ -1,74 +1,96 @@
-[中文](README.zh-CN.md) · [Documentation](docs.md)
+# <img src="portal/assets/app-icon-512.png" width="36" height="36" alt=""> OpenDesignPortal
 
-# OpenDesignPortal
+**English** · [简体中文](README.zh-CN.md) · [Documentation](docs.md) · [MIT License](LICENSE)
 
-**Design locally. Version with Git. Share when needed.**
+**Clone. Design. Share.**
 
-OpenDesignPortal is a local-first design workspace for developers and coding agents. Keep requirements, design decisions, and working previews together in your own repository. Edit them with any editor or agent, then review every project in one portal.
+Your own open-source, local-first UI design workspace.
 
-## What “Open” means
+> **Early Preview**
+>
+> OpenDesignPortal is currently an early concept preview. Many core features are still under development. Its architecture, functionality, and user experience may evolve as the project develops.
 
-Open the project folder and you can see how a design came together. The PRD explains what the product needs, the design spec records decisions, and ordinary HTML, CSS, and JavaScript show how the interface works. A teammate or agent can follow the same process and bring their own tools and design methods.
+## Vision
 
-OpenDesign is an optional integration for teams that use it. You can create, edit, preview, build, and hand off projects without installing it.
+We want anyone to be able to clone a repository and have a design space of their own. Sketch out a screen in HTML, try a different layout, and compare the two in your browser. The designs, the decisions behind them, and the project data stay in files you control.
 
-## Design principles
-
-- **Local first.** You control the files and choose who can see them. Local preview needs no account, hosted workspace, or AI service.
-- **Agent-friendly.** Each app keeps its own instructions and design rules. Codex, Claude Code, Gemini CLI, Cursor, or any other agent with file access can use them.
-- **Git history.** Review changes to requirements and design files together. Each app has its own directory and visual language.
-- **Share by choice.** Hand off files locally or deploy a password-protected workspace to a Cloudflare Worker when you choose. Installing dependencies and deploying may require a network.
-
-## Features
-
-These are the capabilities in this repository.
-
-- **Multi-project design workspace.** Each app under `projects/` is previewed from one portal.
-- **Versioned PRD management.** A product requirements document can live in version directories, with older loose files kept as a legacy set.
-- **Design screen preview and comparison.** Screens are grouped. A group can hold one screen at actual size or several versions side by side.
-- **Native HTML-in-Canvas.** Supported browsers paint same-origin HTML into one canvas. Other browsers use an iframe layout.
-- **Interactive prototypes.** A prototype entry opens in one iframe.
-- **Native design components.** Define a component once and reuse it across screens. Preview the same local Icon, Button, Dialog and TabBar code with the project's design tokens. [Learn how to use components](docs.md#native-design-components).
-- **Marketing asset management.** App Store, Google Play, and ad files are listed from each app.
-- **Shared design resources.** Company-level material can live in `shared/` and be copied into the app that uses it.
-- **Agent handoff.** Copy a screen prompt with project paths and verification steps. A configured Worker can also issue a time-limited link to that screen.
-- **Password-protected sharing.** The deployed site uses one shared password. A signed link can grant access to one screen.
-- **Optional serverless deployment.** One Cloudflare Worker can host the built site. Local design does not require it.
-
-## Workflow
-
-1. Create an app in the repository and record its requirements and design rules.
-2. Edit screens, components, prototypes, and assets directly or with a coding agent.
-3. Review the result locally, compare versions, and track changes in Git.
-4. Build the workspace and hand off the project files or a screen prompt. Deploy only if you want to share online.
+Choose the tools you like. You can work entirely on your computer, independent of any online design platform. When you want feedback, you can host the workspace yourself and decide who gets access.
 
 ## Screenshots
 
-![OpenDesignPortal home](homePage.png)
+**Project home** · Search your projects and open a preview.
 
-![A project workspace on the Screens view](portal.png)
+![An earlier view of the project search and a single project card](homePage.png)
 
-## Start
+**Screens** · Compare several UI designs side by side.
 
-### Start manually
+![Detail of an earlier canvas view showing the toolbar and four mobile screens](portal.png)
 
-Read [docs.md](docs.md) and follow Quick Start. The Chinese technical reference is [docs.zh-CN.md](docs.zh-CN.md).
+## Design Principles
 
-### Start with a coding agent
+- **Local First.** Once set up, you can design and preview locally without a workspace account.
+- **Ownership.** Keep the source files and project data on your own machine. Move or back them up whenever you like.
+- **Open Web Standards.** HTML, CSS, and JavaScript let you open and edit designs with familiar tools.
+- **Git First.** Review what changed, compare alternatives, and return to an earlier design with Git.
+- **Agent Agnostic.** Use your preferred editor or bring an AI assistant of your choice. AI is optional.
+- **Self-hosted.** Decide whether to put your workspace online and control the deployment yourself.
 
-Copy this prompt to a coding agent:
+## Current Capabilities
 
-> Read `docs.md` and `AGENTS.md`. Inspect this repository, set up the local static preview, and verify that the portal opens. Leave optional integrations disabled. Do not deploy or publish without my explicit approval.
+| Status | What you can expect |
+| --- | --- |
+| **Available** | Create multiple projects from a local template. Edit UI files in your editor, rebuild, and preview grouped screens and interactive prototypes in the browser. |
+| **Available** | Keep design guidelines and versioned product requirements alongside your screens. Preview and reuse components such as buttons and dialogs across pages. |
+| **Available** | Track source changes with Git. For optional AI assistance, copy a screen-specific prompt with the relevant file paths. |
+| **Available** | Build a static site locally. A configured Cloudflare Worker adds password access to the workspace and signed links that share one screen for 24 hours. |
+| **Experimental** | The HTML Canvas Viewer uses native HTML-in-Canvas to pan and zoom across screens. When the browser lacks that API, the workspace displays screens in individual frames. |
+| **Planned** | Lightweight visual editing in the workspace and more hosting options. See the [roadmap](#roadmap). |
+
+## Workflow
+
+**Clone**
+
+1. Clone [OpenDesignPortal](https://github.com/webszy/OpenDesignPortal) to your computer.
+2. Install the dependencies and start the local workspace.
+
+**Design**
+
+3. Create a project and record its requirements and design guidelines.
+4. Edit a screen in your project. Try a second layout in a separate file.
+5. Rebuild and refresh the preview to compare the layouts. Refine the design and repeat.
+6. Save milestones in Git if you want a version history.
+
+**Share**
+
+7. Optionally deploy the workspace under your own account. Give reviewers access to the workspace or send a time-limited link to one screen.
+
+You can complete the entire design process locally. Deployment and sharing are optional.
+
+## Getting Started
+
+Follow the [Quick Start](docs.md#2-quick-start) to open your first local preview. Try changing the example timer from `25:00` to `15:00`, then rebuild and refresh to see the change.
+
+## Roadmap
+
+These are directions we’re exploring, with no fixed delivery dates.
+
+- Make the standalone workspace easier to set up and the first screen easier to create.
+- Evolve the portal framework toward Vue 3, Vite, and TypeScript.
+- Expand the Web Components library and improve the HTML Canvas Viewer.
+- Explore lightweight visual editing and better ways to organize design assets.
+- Support more static hosting and serverless deployment environments.
+
+[Read the full product and technical roadmap](ROADMAP.md#project-status)
+
+## Feedback
+
+We’re sharing this preview to show what we’ve built and learn how an open, local-first workflow fits real design projects. What did you try? Where did you get stuck? What would make your next iteration easier?
+
+Share your experience, suggest an improvement, or report a bug in [GitHub Issues](https://github.com/webszy/OpenDesignPortal/issues). Your feedback will help shape what comes next.
 
 ## Documentation
 
-| Document | Role |
-| --- | --- |
-| [README.md](README.md) | Product introduction, English |
-| [README.zh-CN.md](README.zh-CN.md) | Product introduction, Chinese |
-| [docs.md](docs.md) | Technical reference and setup, English |
-| [docs.zh-CN.md](docs.zh-CN.md) | Technical reference and setup, Chinese |
-| [AGENTS.md](AGENTS.md) | Agent behavior for this repository |
+The [technical guide](docs.md) covers installation, commands, project structure, and architecture. Go directly to [project management](docs.md#5-project-management), [authentication and sharing](docs.md#13-authentication-and-sharing), or [deployment](docs.md#14-deployment).
 
 ## License
 

@@ -225,7 +225,7 @@ async function sync(slugs) {
 export async function syncProjects(argv) {
   const args = argv[0] === "--" ? argv.slice(1) : argv;
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("用法：npm run opendesign:sync -- [<app-name> | --all]\n旧命令 npm run sync 仍可用。省略项目名或使用 --all 时，只同步已绑定的项目。");
+    console.log("用法：node scripts/integrations/opendesign/sync.mjs [<app-name> | --all]\n省略项目名或使用 --all 时，只同步已绑定的项目。");
     return false;
   }
   if (args.length > 1) throw new Error("只接受一个项目名，或 --all");

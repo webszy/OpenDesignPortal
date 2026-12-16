@@ -46,7 +46,9 @@ export async function buildPortalFixture(root, slug) {
     '<!doctype html><title>QA temporary board</title><style>body{margin:0;background:#18976a}</style><main>QA</main>');
   await put('canvas-qa', 'prd/v1.0/acceptance.txt', 'Canvas QA attachment\n');
   for (const id of ['app-store', 'google-play', 'ads']) {
-    await put('canvas-qa', `preview/marketing/${id}/listing.html`, `<!doctype html><main>QA ${id}</main>`);
+    for (const name of id === 'ads' ? ['listing.html'] : ['en/1.html', 'en/2.html', 'fr/1.html']) {
+      await put('canvas-qa', `preview/marketing/${id}/${name}`, `<!doctype html><main>QA ${id} ${name}</main>`);
+    }
   }
   run('build');
   return join(root, 'dist');
